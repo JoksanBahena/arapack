@@ -335,7 +335,7 @@ export default function NewOrderForm({
       </div>
 
       {/* Celular y tableta: total y botón siempre a la mano. */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-line bg-surface-raised px-4 py-3 shadow-lg lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 flex md:left-64 items-center gap-3 border-t border-line bg-surface-raised px-4 py-3 shadow-lg lg:hidden">
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted">Total factura</p>
           <p className="font-display text-lg font-bold">{formatCurrency(subtotal * 1.16)}</p>

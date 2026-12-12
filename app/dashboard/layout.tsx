@@ -6,7 +6,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <div className="w-full flex-none bg-sidebar md:w-64 print:hidden">
         <SideNav />
       </div>
-      <div className="flex-grow p-6 md:overflow-y-auto md:p-12">{children}</div>
+      <div className="min-w-0 flex-grow p-4 sm:p-6 md:overflow-y-auto lg:px-8">{children}</div>
     </div>
   );
 }

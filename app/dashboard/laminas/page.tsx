@@ -19,20 +19,20 @@ export default async function Page(props: {
   const totalPages = await fetchSheetsPages(query);
 
   return (
-    <div>
+    <div className="flex flex-col md:h-full md:min-h-0">
       <Breadcrumbs
         breadcrumbs={[
           { href: "/dashboard/laminas", label: "Láminas", active: true },
         ]}
       />
-      <div className="mt-4 mb-4 flex items-center justify-between gap-2 md:mt-8">
+      <div className="mt-4 mb-4 flex flex-none items-center justify-between gap-2 md:mt-8">
         <Search placeholder="Buscar láminas..." />
         <CreateSheet />
       </div>
       <Suspense key={query + currentPage} fallback={<SheetsTableSkeleton />}>
         <LaminasTable query={query} currentPage={currentPage} />
       </Suspense>
-      <div className="mt-5 flex w-full justify-center">
+      <div className="mt-4 flex w-full flex-none justify-center">
         <Pagination totalPages={totalPages} />
       </div>
     </div>

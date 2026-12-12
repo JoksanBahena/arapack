@@ -217,7 +217,7 @@ export function InvoicesTableSkeleton() {
 
 export function BoxesTableSkeleton() {
   return (
-    <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-md">
+    <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-md md:min-h-0 md:flex-1 md:overflow-y-auto">
       <table className="min-w-full divide-y divide-gray-200">
         <thead className="bg-gray-50">
           <tr>
@@ -263,7 +263,7 @@ export function BoxesTableSkeleton() {
 
 export function SheetsTableSkeleton() {
   return (
-    <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-md">
+    <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-md md:min-h-0 md:flex-1 md:overflow-y-auto">
       <table className="min-w-full divide-y divide-gray-200">
         <thead className="bg-gray-50">
           <tr>
@@ -306,7 +306,7 @@ export function SheetsTableSkeleton() {
 
 export function PurchasesTableSkeleton() {
   return (
-    <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-md">
+    <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-md md:min-h-0 md:flex-1 md:overflow-y-auto">
       <table className="min-w-full divide-y divide-gray-200">
         <thead className="bg-gray-50">
           <tr>
@@ -358,7 +358,7 @@ export function PurchasesTableSkeleton() {
 
 export function CorrugadoraSkeletonTable() {
   return (
-    <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-md">
+    <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-md md:min-h-0 md:flex-1 md:overflow-y-auto">
       <table className="min-w-full divide-y divide-gray-200">
         <thead className="bg-gray-50">
           <tr>

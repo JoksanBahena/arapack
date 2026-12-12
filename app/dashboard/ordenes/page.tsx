@@ -28,8 +28,8 @@ export default async function Page(props: {
   ]);
 
   return (
-    <div className="mx-auto flex max-w-[1160px] flex-col gap-[18px]">
-      <header className="flex flex-wrap items-end gap-4">
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-4 md:h-full md:min-h-0">
+      <header className="flex flex-none flex-wrap items-end gap-4">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-accent-ink">
             Pedidos de clientes
@@ -55,7 +55,7 @@ export default async function Page(props: {
       </Suspense>
 
       {totalPages > 1 && (
-        <div className="flex w-full justify-center">
+        <div className="flex w-full flex-none justify-center">
           <Pagination totalPages={totalPages} />
         </div>
       )}

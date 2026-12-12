@@ -335,7 +335,7 @@ export default function ProgramBoard({
           )}
         </section>
 
-        <div className="flex flex-col gap-4 lg:col-span-2">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-0 lg:col-span-2 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
           {selected && (
             <>
               {sheetOpen && (

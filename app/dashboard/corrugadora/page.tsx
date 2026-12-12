@@ -29,7 +29,7 @@ export default async function Page(props: {
   const canEdit = user?.role === "admin" || user?.role === "planner";
 
   return (
-    <div className="mx-auto flex max-w-[1160px] flex-col gap-5">
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-5">
       <ProgramHeader
         program={program}
         year={year}

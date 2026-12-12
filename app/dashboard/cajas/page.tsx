@@ -19,20 +19,20 @@ export default async function Page(props: {
   const totalPages = await fetchBoxesPages(query);
 
   return (
-    <div>
+    <div className="flex flex-col md:h-full md:min-h-0">
       <Breadcrumbs
         breadcrumbs={[
           { href: "/dashboard/cajas", label: "Cajas", active: true },
         ]}
       />
-      <div className="mt-4 mb-4 flex items-center justify-between gap-2 md:mt-8">
+      <div className="mt-4 mb-4 flex flex-none items-center justify-between gap-2 md:mt-8">
         <Search placeholder="Buscar cajas..." />
         <CreateBox />
       </div>
       <Suspense key={query + currentPage} fallback={<BoxesTableSkeleton />}>
         <CajasTable query={query} currentPage={currentPage} />
       </Suspense>
-      <div className="mt-5 flex w-full justify-center">
+      <div className="mt-4 flex w-full flex-none justify-center">
         <Pagination totalPages={totalPages} />
       </div>
     </div>

@@ -36,7 +36,7 @@ export default async function Page() {
   const hasRuns = program.id !== null && program.summary.runs > 0;
 
   return (
-    <div className="mx-auto flex max-w-[1160px] flex-col gap-6">
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.08em] text-accent-ink">

@@ -24,7 +24,7 @@ export default async function Page() {
     }));
 
   return (
-    <div className="mx-auto flex max-w-[1160px] flex-col gap-[18px]">
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-[18px]">
       <header>
         <p className="text-[13px] text-ink-muted">
           <Link href="/dashboard/ordenes" className="font-semibold text-primary hover:underline">

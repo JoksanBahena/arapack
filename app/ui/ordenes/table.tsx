@@ -90,10 +90,10 @@ export default async function OrdenesTable({
   const data = await fetchFilteredPurchases(query, currentPage, view);
 
   return (
-    <section className="overflow-hidden rounded-lg border border-line bg-surface-raised">
+    <section className="overflow-hidden rounded-lg border border-line bg-surface-raised md:min-h-0 md:flex-1 md:overflow-y-auto">
       <div
         className={clsx(
-          "hidden border-b border-line bg-surface-sunken px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.06em] text-ink-muted",
+          "hidden border-b border-line bg-surface-sunken px-5 py-2.5 md:sticky md:top-0 md:z-10 text-[11px] font-bold uppercase tracking-[0.06em] text-ink-muted",
           COLS
         )}
       >

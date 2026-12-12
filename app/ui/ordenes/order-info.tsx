@@ -175,7 +175,7 @@ export default function OrderInfo({
     );
 
   return (
-    <div className="mx-auto flex max-w-[1160px] flex-col gap-[18px]">
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-[18px]">
       <header className="flex flex-wrap items-end gap-4">
         <div className="min-w-0">
           <p className="text-[13px] text-ink-muted">
