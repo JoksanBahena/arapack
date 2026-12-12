@@ -19,7 +19,8 @@ import {
 } from "@mui/icons-material";
 import clsx from "clsx";
 import Link from "next/link";
-import { createPurchase, fetchBoxBySymbol } from "@/app/lib/data";
+import { createPurchase, getBoxForPurchase } from "@/app/lib/actions";
+import { errorOf } from "@/app/lib/forms";
 import { Toast } from "@/app/lib/alerts";
 
 const steps = [
@@ -99,19 +100,18 @@ export default function PurchaseStepperForm({
   useEffect(() => {
     if (symbol) {
       const fecthBox = async () => {
-        const box = await fetchBoxBySymbol(symbol);
+        const result = await getBoxForPurchase(symbol);
+        const box = result.ok ? result.data : undefined;
 
         if (box) {
           setValue("type", box.type);
           setValue("flute", box.flute);
           setValue("liner", box.liner);
           setValue("ect", box.ect);
-          const inkCount = Object.values(box.inks).filter(
-            (ink) => ink !== ""
-          ).length;
+          const inkCount = Object.values(box.inks).filter((ink) => !!ink).length;
           setValue("number_of_inks", inkCount);
           setValue("client", box.client);
-          setValue("weight", box.weight);
+          setValue("weight", box.weight ?? 0);
         }
       };
       fecthBox();
@@ -144,7 +144,7 @@ export default function PurchaseStepperForm({
     } else {
       Toast.fire({
         icon: "error",
-        title: "Error al crear la órden",
+        title: errorOf(response, "Error al crear la órden"),
       });
     }
   };

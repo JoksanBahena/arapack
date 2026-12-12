@@ -15,11 +15,11 @@ export default async function Page(props: {
         breadcrumbs={[
           { href: "/dashboard/cajas", label: "Cajas" },
           {
-            href: `/dashboard/cajas/${data.symbol}`,
+            href: `/dashboard/cajas/${encodeURIComponent(data.symbol)}`,
             label: `${data.symbol}`,
           },
           {
-            href: `/dashboard/cajas/${data.symbol}/editar-caja`,
+            href: `/dashboard/cajas/${encodeURIComponent(data.symbol)}/editar-caja`,
             label: "Editar información de la caja",
             active: true,
           },

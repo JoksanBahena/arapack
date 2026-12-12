@@ -8,7 +8,7 @@ export default function TableRow({ box }: { box: BoxesTable }) {
 
   return (
     <tr
-      onClick={() => router.push(`/dashboard/cajas/${box.symbol}`)}
+      onClick={() => router.push(`/dashboard/cajas/${encodeURIComponent(box.symbol)}`)}
       className="hover:bg-gray-100 transition-colors cursor-pointer"
     >
       <td

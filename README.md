@@ -28,8 +28,7 @@
 - **Next.js / React** – UI moderna y fluida con buenas prácticas
 - **Tailwind CSS** – Estilizado rápido, responsivo y elegante
 - **TypeScript** – Tipado fuerte para mayor seguridad y mantenibilidad
-- **MongoDB / MySQL (según implementación)** – Base de datos flexible
-- **AWS Bedrock Modelo Nova** – Inteligencia artificial para el acomodo de las cajas en la lámina
+- **Backend FastAPI + MongoDB** ([moprocor-back](../moprocor-back)) – API, autenticación y el optimizador de corridas (algoritmo determinista, sin IA externa)
 
 ---
 
@@ -39,3 +38,26 @@
 - Reduce desperdicios y mejora la eficiencia
 - Aumenta la trazabilidad de cada proceso
 - Facilita la toma de decisiones con datos claros y organizados
+
+---
+
+## 🚀 Cómo correrlo en local
+
+Requiere Node 20+ y pnpm. El backend (`moprocor-back`) debe estar corriendo primero.
+
+```bash
+cp .env.example .env      # API_URL=http://127.0.0.1:8000
+pnpm install
+pnpm dev                  # http://localhost:3000  (o: pnpm build && pnpm start)
+```
+
+Inicia sesión con un usuario creado en el backend (`python -m scripts.create_user <usuario> --role planner`).
+
+### Cómo está armada la seguridad
+
+- El navegador nunca ve el token: el login es una Server Action que guarda el JWT del
+  backend en una cookie `httpOnly` (`arapack_session`).
+- Las lecturas se hacen en componentes de servidor (`app/lib/data.ts`) y las escrituras
+  en Server Actions (`app/lib/actions.ts`); ambas usan `apiFetch` (`app/lib/api.ts`).
+- `middleware.ts` solo redirige al login; quien valida cada petición es el backend.
+- Los PDF de las cajas se sirven por `/api/boxes/[id]/pdf`, que reenvía el token.

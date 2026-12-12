@@ -1,6 +1,7 @@
 "use client";
 import { Toast } from "@/app/lib/alerts";
-import { updateDeliveryInfo } from "@/app/lib/data";
+import { updateDeliveryInfo } from "@/app/lib/actions";
+import { errorOf } from "@/app/lib/forms";
 import { updateDeliveryInfoSchema } from "@/app/lib/zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -49,7 +50,7 @@ export default function UpdateDeliveryInfoForm({
     } else {
       Toast.fire({
         icon: "error",
-        title: "Error al actualizar la información de entrega",
+        title: errorOf(response, "Error al actualizar la información de entrega"),
       });
     }
   };

@@ -21,14 +21,15 @@ import clsx from "clsx";
 import FileInput from "../file-input";
 import Link from "next/link";
 import { Toast } from "@/app/lib/alerts";
-import { editBox } from "@/app/lib/data";
+import { editBox } from "@/app/lib/actions";
+import { boxToFormData, errorOf } from "@/app/lib/forms";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { tintas } from "@/app/lib/placeholder-data";
+import { tintas } from "@/app/lib/constants";
 
 export default function EditBoxForm({ box, _id }: { box: Box; _id: string }) {
   const [numberOfInks, setNumberOfInks] = useState(
-    Object.values(box.inks).filter((ink) => ink !== "").length
+    Object.values(box.inks).filter((ink) => !!ink).length
   );
   const router = useRouter();
   const form = useForm<z.infer<typeof updateBoxSchema>>({
@@ -44,30 +45,27 @@ export default function EditBoxForm({ box, _id }: { box: Box; _id: string }) {
       pdf_link: [] as File[],
       status: box.status,
       creases: {
-        r1: box.creases.r1,
-        r2: box.creases.r2,
-        r3: box.creases.r3,
+        r1: box.creases.r1 ?? undefined,
+        r2: box.creases.r2 ?? undefined,
+        r3: box.creases.r3 ?? undefined,
       },
       inks: {
-        gcmi_1: box.inks.gcmi_1,
-        gcmi_2: box.inks.gcmi_2,
-        gcmi_3: box.inks.gcmi_3,
-        gcmi_4: box.inks.gcmi_4,
+        gcmi_1: box.inks.gcmi_1 ?? "",
+        gcmi_2: box.inks.gcmi_2 ?? "",
+        gcmi_3: box.inks.gcmi_3 ?? "",
+        gcmi_4: box.inks.gcmi_4 ?? "",
       },
-      weight: box.weight,
+      weight: box.weight ?? undefined,
       treatment: box.treatment ? 1 : 0,
       type: box.type,
     },
   });
 
   const handleSubmit = async (values: z.infer<typeof updateBoxSchema>) => {
-    const response = await editBox(
-      { ...values, pdf_link: values.pdf_link ? values.pdf_link : [] },
-      _id
-    );
+    const response = await editBox(boxToFormData(values, "pdf_file"), _id);
 
     if (response.status === 200) {
-      router.push(`/dashboard/cajas/${values.symbol}`);
+      router.push(`/dashboard/cajas/${encodeURIComponent(values.symbol)}`);
       Toast.fire({
         icon: "success",
         title: "Se ha editado la caja correctamente",
@@ -75,7 +73,7 @@ export default function EditBoxForm({ box, _id }: { box: Box; _id: string }) {
     } else {
       Toast.fire({
         icon: "error",
-        title: "Error al editar la información de la caja",
+        title: errorOf(response, "Error al editar la información de la caja"),
       });
     }
   };
@@ -391,7 +389,7 @@ export default function EditBoxForm({ box, _id }: { box: Box; _id: string }) {
 
       <div className="mt-12 flex items-center justify-end border-t border-gray-900/10 pt-12">
         <Link
-          href={`/dashboard/cajas/${box.symbol}`}
+          href={`/dashboard/cajas/${encodeURIComponent(box.symbol)}`}
           className="text-sm font-semibold"
         >
           Cancelar

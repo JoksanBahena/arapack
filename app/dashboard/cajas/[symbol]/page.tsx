@@ -23,7 +23,7 @@ export default async function Page(props: {
           { href: "/dashboard/cajas", label: "Cajas" },
           {
             label: `${data.symbol}`,
-            href: `/dashboard/cajas/${data.symbol}`,
+            href: `/dashboard/cajas/${encodeURIComponent(data.symbol)}`,
             active: true,
           },
         ]}

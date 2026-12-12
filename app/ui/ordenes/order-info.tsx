@@ -12,13 +12,14 @@ import {
 } from "@heroicons/react/24/outline";
 import { ChangeStatusPurchase } from "./buttons";
 import { showConfirmDialog, Toast } from "@/app/lib/alerts";
-import { changeStatusPurchase } from "@/app/lib/data";
+import { changeStatusPurchase } from "@/app/lib/actions";
+import { errorOf } from "@/app/lib/forms";
 
 export default function OrderInfo({ data }: { data: Purchase }) {
   const router = useRouter();
 
   const handleGoToBox = () => {
-    router.push(`/dashboard/cajas/${data.symbol}`);
+    router.push(`/dashboard/cajas/${encodeURIComponent(data.symbol)}`);
   };
 
   const handleChangeStatus = async (status: string) => {
@@ -40,7 +41,7 @@ export default function OrderInfo({ data }: { data: Purchase }) {
         } else {
           Toast.fire({
             icon: "error",
-            title: "Error al marcar el pedido como " + status,
+            title: errorOf(response, "Error al marcar el pedido como " + status),
           });
         }
       }

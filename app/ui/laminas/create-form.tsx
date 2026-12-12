@@ -14,7 +14,8 @@ import {
   SpeedOutlined,
 } from "@mui/icons-material";
 import Link from "next/link";
-import { createSheet } from "@/app/lib/data";
+import { createSheet } from "@/app/lib/actions";
+import { errorOf } from "@/app/lib/forms";
 import { Toast } from "@/app/lib/alerts";
 
 export default function SheetForm({ boxes }: { boxes: string[] }) {
@@ -38,7 +39,9 @@ export default function SheetForm({ boxes }: { boxes: string[] }) {
   const handleSubmit = async (data: z.infer<typeof createSheetSchema>) => {
     const response = await createSheet({
       ...data,
-      status: typeof data.status === "boolean" ? data.status : true,
+      boxes: data.boxes ?? [],
+      ect: data.ect.map(Number).filter((n) => !Number.isNaN(n)),
+      status: data.status !== "0",
     });
 
     if (response.status === 201) {
@@ -50,7 +53,7 @@ export default function SheetForm({ boxes }: { boxes: string[] }) {
     } else {
       Toast.fire({
         icon: "error",
-        title: "Error al crear la lámina",
+        title: errorOf(response, "Error al crear la lámina"),
       });
     }
   };

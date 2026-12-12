@@ -78,9 +78,9 @@ export default function BoxInfo({ data }: { data: Box }) {
             Rayados
           </h2>
           <div className="flex gap-4">
-            <CreaseIndicator value={data.creases.r1} label="R1" />
-            <CreaseIndicator value={data.creases.r2} label="R2" />
-            <CreaseIndicator value={data.creases.r3} label="R3" />
+            <CreaseIndicator value={data.creases.r1 ?? undefined} label="R1" />
+            <CreaseIndicator value={data.creases.r2 ?? undefined} label="R2" />
+            <CreaseIndicator value={data.creases.r3 ?? undefined} label="R3" />
           </div>
         </div>
 
@@ -112,7 +112,7 @@ export default function BoxInfo({ data }: { data: Box }) {
             <div className="space-y-4">
               <div className="relative aspect-video bg-gray-50 rounded-lg border flex items-center justify-center">
                 <iframe
-                  src={`http://localhost:8000/pdf/${data.pdf_link}`}
+                  src={`/api/boxes/${data._id}/pdf`}
                   className="w-full h-full rounded-lg"
                   title="PDF Viewer"
                 />

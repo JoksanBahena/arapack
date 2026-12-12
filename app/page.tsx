@@ -1,14 +1,16 @@
-import AcmeLogo from "@/app/ui/arapack-logo";
+import ArapackLogo from "@/app/ui/arapack-logo";
 import LoginForm from "@/app/ui/login-form";
 import { Suspense } from "react";
 
-export default function Page() {
+export const metadata = { title: "Iniciar sesión" };
+
+export default function LoginPage() {
   return (
-    <main className="flex items-center justify-center md:h-screen">
-      <div className="relative mx-auto flex w-full max-w-[400px] flex-col space-y-2.5 p-4 md:-mt-32">
-        <div className="flex h-20 w-full items-end rounded-lg bg-blue-500 p-3 md:h-36">
-          <div className="w-32 text-white md:w-36">
-            <AcmeLogo />
+    <main className="flex min-h-screen items-center justify-center bg-gray-50">
+      <div className="mx-auto flex w-full max-w-[400px] flex-col space-y-2.5 p-4">
+        <div className="flex h-24 w-full items-end rounded-lg bg-white p-4 shadow-sm">
+          <div className="w-40 text-black">
+            <ArapackLogo />
           </div>
         </div>
         <Suspense>

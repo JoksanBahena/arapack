@@ -1,6 +1,7 @@
 "use client";
 import { showConfirmDialog, Toast } from "@/app/lib/alerts";
-import { completeShipping } from "@/app/lib/data";
+import { completeShipping } from "@/app/lib/actions";
+import { errorOf } from "@/app/lib/forms";
 import { Shipping } from "@/app/lib/definitions";
 import { formatDateToLocal } from "@/app/lib/utils";
 import { LocalShippingOutlined } from "@mui/icons-material";
@@ -33,7 +34,7 @@ export default function ShippingRow({
         } else {
           Toast.fire({
             icon: "error",
-            title: "Error al marcar el envío como entregado",
+            title: errorOf(response, "Error al marcar el envío como entregado"),
           });
         }
       }

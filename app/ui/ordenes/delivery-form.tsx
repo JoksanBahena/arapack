@@ -6,7 +6,8 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { createShippingSchema } from "@/app/lib/zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { createShipping } from "@/app/lib/data";
+import { createShipping } from "@/app/lib/actions";
+import { errorOf } from "@/app/lib/forms";
 import { Toast } from "@/app/lib/alerts";
 import { useRouter } from "next/navigation";
 import { Button } from "../button";
@@ -43,7 +44,7 @@ export default function DeliveryForm({
     } else {
       Toast.fire({
         icon: "error",
-        title: "Error al crear el envío",
+        title: errorOf(response, "Error al crear el envío"),
       });
     }
   };

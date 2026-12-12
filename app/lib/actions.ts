@@ -1,23 +1,222 @@
 "use server";
 
-import { signIn } from "@/auth";
-import { AuthError } from "next-auth";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { ApiError, apiFetch, detailToMessage, publicFetch } from "./api";
+import type {
+  ActionResult,
+  Box,
+  DeliveryInfo,
+  Program,
+  PurchaseForm,
+  Sheet,
+  Shipping,
+} from "./definitions";
+import { clearSession, setSession } from "./session";
+
+/** Ejecuta una llamada a la API y convierte los errores en un resultado para la UI. */
+async function run<T>(
+  status: number,
+  call: () => Promise<T>,
+  revalidate?: string
+): Promise<ActionResult<T>> {
+  try {
+    const data = await call();
+    if (revalidate) revalidatePath(revalidate, "layout");
+    return { ok: true, status, data };
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return { ok: false, status: error.status, error: error.message };
+    }
+    throw error; // incluye redirect() cuando la sesión expiró
+  }
+}
+
+// ---------------------------------------------------------------- sesión
+
+/** Solo se permite regresar a rutas internas (evita redirecciones a otros sitios). */
+function safeRedirect(target: FormDataEntryValue | null): string {
+  const value = typeof target === "string" ? target : "";
+  return value.startsWith("/dashboard") && !value.startsWith("//") ? value : "/dashboard";
+}
 
 export async function authenticate(
-  prevState: string | undefined,
+  _prev: string | undefined,
   formData: FormData
-) {
+): Promise<string | undefined> {
+  const username = String(formData.get("username") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  if (!username || !password) return "Escribe tu usuario y contraseña.";
+
+  let response: Response;
   try {
-    await signIn("credentials", formData);
-  } catch (error) {
-    if (error instanceof AuthError) {
-      switch (error.type) {
-        case "CredentialsSignin":
-          return "Invalid credentials.";
-        default:
-          return "Something went wrong.";
-      }
-    }
-    throw error;
+    response = await publicFetch("/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
+    });
+  } catch {
+    return "No se pudo conectar con el servidor.";
   }
+  if (!response.ok) {
+    try {
+      return detailToMessage((await response.json()).detail);
+    } catch {
+      return "No se pudo iniciar sesión.";
+    }
+  }
+  const { access_token, expires_in } = await response.json();
+  await setSession(access_token, expires_in);
+  redirect(safeRedirect(formData.get("redirectTo")));
+}
+
+export async function logout() {
+  await clearSession();
+  redirect("/");
+}
+
+// ---------------------------------------------------------------- cajas
+
+export async function getBoxForPurchase(symbol: string) {
+  return run(200, () => apiFetch<Box>(`/boxes/getBySymbol/${encodeURIComponent(symbol)}`));
+}
+
+export async function createBox(formData: FormData) {
+  return run(201, () => apiFetch<Box>("/boxes/create", { method: "POST", body: formData }),
+    "/dashboard/cajas");
+}
+
+export async function editBox(formData: FormData, id: string) {
+  return run(
+    200,
+    () => apiFetch<Box>(`/boxes/update/${encodeURIComponent(id)}`, { method: "PUT", body: formData }),
+    "/dashboard/cajas"
+  );
+}
+
+// ---------------------------------------------------------------- láminas
+
+export async function createSheet(data: Sheet) {
+  return run(201, () => apiFetch<Sheet>("/sheets/create", { method: "POST", body: data }),
+    "/dashboard/laminas");
+}
+
+export async function editSheet(data: Partial<Sheet>, id: string) {
+  return run(
+    200,
+    () => apiFetch<Sheet>(`/sheets/update/${encodeURIComponent(id)}`, { method: "PUT", body: data }),
+    "/dashboard/laminas"
+  );
+}
+
+export async function toggleSheetStatus(id: string) {
+  return run(
+    200,
+    () => apiFetch<Sheet>(`/sheets/changeStatus/${encodeURIComponent(id)}`, { method: "PATCH" }),
+    "/dashboard/laminas"
+  );
+}
+
+// ---------------------------------------------------------------- pedidos
+
+export async function createPurchase(data: PurchaseForm) {
+  return run(201, () => apiFetch("/purchases/create", { method: "POST", body: data }),
+    "/dashboard");
+}
+
+export async function createShipping(data: Shipping, arapack_lot: string) {
+  return run(
+    200,
+    () => apiFetch(`/purchases/createShipping/${encodeURIComponent(arapack_lot)}`, {
+      method: "PATCH",
+      body: data,
+    }),
+    "/dashboard"
+  );
+}
+
+export async function completeShipping(arapack_lot: string, index: number) {
+  return run(
+    200,
+    () => apiFetch(`/purchases/completeShipping/${encodeURIComponent(arapack_lot)}`, {
+      method: "PATCH",
+      query: { index },
+    }),
+    "/dashboard"
+  );
+}
+
+export async function updateDeliveryInfo(arapack_lot: string, data: DeliveryInfo) {
+  return run(
+    200,
+    () => apiFetch(`/purchases/update_delivery_date/${encodeURIComponent(arapack_lot)}`, {
+      method: "PATCH",
+      body: data,
+    }),
+    "/dashboard"
+  );
+}
+
+export async function changeStatusPurchase(arapack_lot: string, new_status: string) {
+  return run(
+    200,
+    () => apiFetch(`/purchases/changeStatus/${encodeURIComponent(arapack_lot)}`, {
+      method: "PATCH",
+      query: { new_status },
+    }),
+    "/dashboard"
+  );
+}
+
+// ---------------------------------------------------------------- programa
+
+const PROGRAM_PATH = "/dashboard/corrugadora";
+
+export async function generateProgram(year: number, week: number, force = false) {
+  return run(
+    200,
+    () => apiFetch<Program>("/program/generate", { method: "POST", query: { year, week, force } }),
+    PROGRAM_PATH
+  );
+}
+
+export async function publishProgram(programId: string) {
+  return run(
+    200,
+    () => apiFetch<Program>(`/program/${encodeURIComponent(programId)}/publish`, { method: "POST" }),
+    PROGRAM_PATH
+  );
+}
+
+export async function reorderProgram(programId: string, runKeys: string[]) {
+  return run(
+    200,
+    () => apiFetch<Program>(`/program/${encodeURIComponent(programId)}/order`, {
+      method: "PUT",
+      body: { run_keys: runKeys },
+    }),
+    PROGRAM_PATH
+  );
+}
+
+export async function deleteProgramRun(programId: string, runKey: string) {
+  return run(
+    200,
+    () => apiFetch<Program>(
+      `/program/${encodeURIComponent(programId)}/runs/${encodeURIComponent(runKey)}`,
+      { method: "DELETE" }
+    ),
+    PROGRAM_PATH
+  );
+}
+
+export async function setRunStatus(runId: string, status: "PROGRAMADA" | "PRODUCIDA") {
+  return run(
+    200,
+    () => apiFetch(`/program/runs/${encodeURIComponent(runId)}/status`, {
+      method: "PATCH",
+      body: { status },
+    }),
+    PROGRAM_PATH
+  );
 }

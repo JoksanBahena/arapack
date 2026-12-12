@@ -18,11 +18,12 @@ import {
   AttachFileOutlined,
   ScaleOutlined,
 } from "@mui/icons-material";
-import { createBox } from "@/app/lib/data";
+import { createBox } from "@/app/lib/actions";
+import { boxToFormData, errorOf } from "@/app/lib/forms";
 import { Toast } from "@/app/lib/alerts";
 import clsx from "clsx";
 import { useState } from "react";
-import { tintas } from "@/app/lib/placeholder-data";
+import { tintas } from "@/app/lib/constants";
 
 export default function BoxForm() {
   const [numberOfInks, setNumberOfInks] = useState(1);
@@ -57,7 +58,7 @@ export default function BoxForm() {
   });
 
   const handleSubmit = async (values: z.infer<typeof createBoxSchema>) => {
-    const response = await createBox(values);
+    const response = await createBox(boxToFormData(values, "file"));
 
     if (response.status === 201) {
       form.reset();
@@ -68,7 +69,7 @@ export default function BoxForm() {
     } else {
       Toast.fire({
         icon: "error",
-        title: "Error al crear la caja",
+        title: errorOf(response, "Error al crear la caja"),
       });
     }
   };

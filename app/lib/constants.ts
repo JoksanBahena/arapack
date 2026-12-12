@@ -1,3 +1,5 @@
+// Catálogos fijos de la planta.
+
 export const tintas = [
   { label: "Amarillo GCMI 10", value: "Amarillo GCMI 10" },
   { label: "Amarillo GCMI 13", value: "Amarillo GCMI 13" },

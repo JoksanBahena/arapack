@@ -94,7 +94,7 @@ export default function SheetInfo({ data, id }: { data: Sheet; id: string }) {
               {data.boxes.map((box, index) => (
                 <a
                   key={index}
-                  href={`/dashboard/cajas/${box}`}
+                  href={`/dashboard/cajas/${encodeURIComponent(box)}`}
                   className="text-blue-600 hover:text-blue-800 block hover:underline"
                 >
                   {box}

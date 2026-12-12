@@ -14,7 +14,8 @@ import {
   SpeedOutlined,
 } from "@mui/icons-material";
 import Link from "next/link";
-import { editSheet } from "@/app/lib/data";
+import { editSheet } from "@/app/lib/actions";
+import { errorOf } from "@/app/lib/forms";
 import { Toast } from "@/app/lib/alerts";
 import { Sheet } from "@/app/lib/definitions";
 import { useRouter } from "next/navigation";
@@ -50,7 +51,9 @@ export default function EditSheetForm({
     // Convert status from number to boolean
     const sheetData = {
       ...data,
-      status: Number(data.status) === 1 ? true : false,
+      boxes: data.boxes ?? [],
+      ect: data.ect.map(Number).filter((n) => !Number.isNaN(n)),
+      status: Number(data.status) === 1,
     };
     const response = await editSheet(sheetData, _id);
 
@@ -63,7 +66,7 @@ export default function EditSheetForm({
     } else {
       Toast.fire({
         icon: "error",
-        title: "Error al editar la lámina",
+        title: errorOf(response, "Error al editar la lámina"),
       });
     }
   };
