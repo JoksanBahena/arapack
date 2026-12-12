@@ -67,3 +67,11 @@ export const generatePagination = (currentPage: number, totalPages: number) => {
 };
 
 export const formatNumberWithCommas = (num: number) => formatNumber(num);
+
+/** Fecha local AAAA-MM-DD; sirve para comparar con scheduled_date (que viene en ISO). */
+export function localDay(date: Date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}

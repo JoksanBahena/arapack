@@ -1,98 +1,47 @@
-"use client";
 import { Backorder } from "@/app/lib/definitions";
-import { formatDateToLocal } from "@/app/lib/utils";
-import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
-import { useRouter } from "next/navigation";
+import { formatNumber } from "@/app/lib/utils";
+import clsx from "clsx";
+import Link from "next/link";
 
-export default function Backorders({
-  backorders,
-}: {
-  backorders: Backorder[];
-}) {
-  const router = useRouter();
-  const handleGoToOrder = (arapack_lot: string) => {
-    router.push(`/dashboard/ordenes/${arapack_lot}`);
-  };
-
+// Inicio · lista compacta de órdenes retrasadas (la más atrasada primero).
+export default function Backorders({ backorders }: { backorders: Backorder[] }) {
+  const sorted = [...backorders].sort((a, b) => b.delivery_delay_days - a.delivery_delay_days);
   return (
-    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-          <ExclamationTriangleIcon className="w-6 h-6 text-red-600" />
-          <h3 className="text-lg font-semibold">Órdenes Retrasadas</h3>
-        </div>
-        <span className="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm">
-          {backorders.length} pendientes
-        </span>
-      </div>
-
-      {backorders.length === 0 ? (
-        <div className="flex items-center justify-center p-6 bg-green-50 rounded-lg border border-green-100">
-          <span className="text-green-700 font-semibold">
-            No hay ningun pendiente
-          </span>
-        </div>
+    <section className="rounded-lg border border-line bg-surface-raised pb-2 pt-5">
+      <h2 className="mx-6 mb-2 font-display text-base font-bold">Retrasadas</h2>
+      {sorted.length === 0 ? (
+        <p className="mx-6 mb-3 rounded-md bg-success-soft px-3 py-2.5 text-sm font-semibold text-success">
+          No hay órdenes retrasadas
+        </p>
       ) : (
-        <div className="space-y-4">
-          {backorders.map((order, index) => (
-            <div
-              key={index}
-              className="p-4 bg-red-50 rounded-lg border border-red-100"
-            >
-              <div className="flex items-center justify-between">
-                <div>
-                  <button
-                    type="button"
-                    className="text-blue-600 underline hover:text-blue-800 focus:outline-none"
-                    onClick={() => handleGoToOrder(order.arapack_lot)}
-                  >
-                    {order.arapack_lot}
-                  </button>
-                  <p className="text-sm text-gray-600">
-                    Retraso: {order.delivery_delay_days} días
-                  </p>
-                </div>
-                <div className="text-right">
-                  {order.missing_quantity > 0 && (
-                    <p className="text-xl font-bold text-red-600">
-                      {new Intl.NumberFormat("es-MX", {
-                        style: "decimal",
-                        maximumFractionDigits: 0,
-                      }).format(order.missing_quantity)}{" "} de{" "}
-                      {new Intl.NumberFormat("es-MX", {
-                        style: "decimal",
-                        maximumFractionDigits: 0,
-                      }).format(order.quantity)}{" "}
-                      <span className="text-sm text-red-500">pzas. faltantes</span>
-                    </p>
+        <ul>
+          {sorted.map((order) => (
+            <li key={order.arapack_lot}>
+              <Link
+                href={`/dashboard/ordenes/${order.arapack_lot}`}
+                className="flex justify-between gap-2 border-t border-line px-6 py-2.5 hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+              >
+                <span>
+                  <span className="block font-mono text-[13px] text-ink">{order.arapack_lot}</span>
+                  <span className="text-xs text-ink-muted">
+                    {order.missing_quantity > 0
+                      ? `Faltan ${formatNumber(order.missing_quantity)} de ${formatNumber(order.quantity)} pzas`
+                      : "Falta marcar la entrega"}
+                  </span>
+                </span>
+                <span
+                  className={clsx(
+                    "whitespace-nowrap text-[13px] font-bold",
+                    order.delivery_delay_days >= 5 ? "text-danger" : "text-warning"
                   )}
-                  <p className="text-sm text-gray-600">
-                    {formatDateToLocal(order.estimated_delivery_date)}
-                  </p>
-                </div>
-              </div>
-
-              {order.missing_quantity > 0 ? (
-                <div className="mt-2 h-2 bg-red-200 rounded-full">
-                  <div
-                    className="h-full bg-red-600 rounded-full"
-                    style={{
-                      width: `${Math.min(
-                        (order.missing_quantity / order.quantity) * 100,
-                        100
-                      )}%`,
-                    }}
-                  ></div>
-                </div>
-              ) : (
-                <p className="text-md font-bold text-red-500 px-0 py-1">
-                  Falta marcar como entregado los envíos de esta orden.
-                </p>
-              )}
-            </div>
+                >
+                  {order.delivery_delay_days} {order.delivery_delay_days === 1 ? "día" : "días"}
+                </span>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </div>
+    </section>
   );
 }
