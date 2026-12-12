@@ -6,9 +6,12 @@ import type {
   Backorder,
   Box,
   BoxesTable,
+  OrderRun,
   Program,
   Purchase,
+  PurchaseCounts,
   PurchasesTable,
+  PurchaseView,
   Sheet,
   SheetsTable,
 } from "./definitions";
@@ -91,14 +94,22 @@ export function fetchPendingProduction() {
   return apiFetch<Purchase[]>("/purchases/getFilterPurchasesByStatus");
 }
 
-export function fetchFilteredPurchases(query: string, page: number) {
+export function fetchFilteredPurchases(query: string, page: number, view: PurchaseView = "todas") {
   return apiFetch<PurchasesTable[]>("/purchases/getFilteredPurchases", {
-    query: { query, page },
+    query: { query, page, view },
   });
 }
 
-export function fetchPurchasesPages(query: string) {
-  return apiFetch<number>("/purchases/getPages", { query: { query } });
+export function fetchPurchasesPages(query: string, view: PurchaseView = "todas") {
+  return apiFetch<number>("/purchases/getPages", { query: { query, view } });
+}
+
+export function fetchPurchaseCounts(query: string) {
+  return apiFetch<PurchaseCounts>("/purchases/getCounts", { query: { query } });
+}
+
+export function fetchOrderRuns(arapack_lot: string) {
+  return apiFetch<OrderRun[]>("/program/order-runs", { query: { arapack_lot } });
 }
 
 export function fetchPurchaseById(arapack_lot: string) {

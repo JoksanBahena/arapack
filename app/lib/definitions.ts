@@ -87,6 +87,10 @@ export type Purchase = {
 
 export type PurchasesTable = Purchase & { _id: string };
 
+/** Vistas de la lista de órdenes (botones de filtro). */
+export type PurchaseView = "activas" | "retrasadas" | "semana" | "completadas" | "canceladas" | "todas";
+export type PurchaseCounts = Record<PurchaseView, number>;
+
 /** Datos que se capturan al registrar un pedido; los totales los calcula el servidor. */
 export type PurchaseForm = {
   receipt_date: string;
@@ -204,3 +208,18 @@ export type Program = {
 export type ActionResult<T = undefined> =
   | { ok: true; status: number; data?: T }
   | { ok: false; status: number; error: string };
+
+/** Dónde aparece un pedido en los programas de la corrugadora (un segmento por fila). */
+export type OrderRun = {
+  year: number;
+  week: number;
+  program_status: "BORRADOR" | "PUBLICADO";
+  run_number: number;
+  scheduled_date: string;
+  start_time: string;
+  end_time: string;
+  segment_index: number;
+  segment_count: number;
+  status: "PROGRAMADA" | "PRODUCIDA";
+  quantity: number;
+};

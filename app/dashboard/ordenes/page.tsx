@@ -1,40 +1,64 @@
-import { fetchPurchasesPages } from "@/app/lib/data";
-import Breadcrumbs from "@/app/ui/breadcrumbs";
-import Pagination from "@/app/ui/pagination";
-import { CreatePurchase } from "@/app/ui/ordenes/buttons";
+import { fetchPurchaseCounts, fetchPurchasesPages } from "@/app/lib/data";
+import { localDay } from "@/app/lib/utils";
+import { buttonClasses } from "@/app/ui/button";
+import { parseView } from "@/app/ui/ordenes/order-status";
+import StatusTabs from "@/app/ui/ordenes/status-tabs";
 import OrdenesTable from "@/app/ui/ordenes/table";
+import Pagination from "@/app/ui/pagination";
 import Search from "@/app/ui/search";
 import { PurchasesTableSkeleton } from "@/app/ui/skeletons";
+import { PlusIcon } from "@heroicons/react/24/outline";
+import Link from "next/link";
 import { Suspense } from "react";
 
+export const metadata = { title: "Órdenes" };
+
+// Órdenes · propuesta A "Lista con filtros": botones por estado, avance de producción y envío,
+// y qué tan cerca (o atrasada) está cada entrega.
 export default async function Page(props: {
-  searchParams?: Promise<{
-    query?: string;
-    page?: string;
-  }>;
+  searchParams?: Promise<{ query?: string; page?: string; view?: string }>;
 }) {
   const searchParams = await props.searchParams;
   const query = searchParams?.query || "";
   const currentPage = Number(searchParams?.page) || 1;
-  const totalPages = await fetchPurchasesPages(query);
+  const view = parseView(searchParams?.view);
+  const [totalPages, counts] = await Promise.all([
+    fetchPurchasesPages(query, view),
+    fetchPurchaseCounts(query),
+  ]);
 
   return (
-    <div>
-      <Breadcrumbs
-        breadcrumbs={[
-          { href: "/dashboard/ordenes", label: "Órdenes", active: true },
-        ]}
-      />
-      <div className="mt-4 mb-4 flex items-center justify-between gap-2 md:mt-8">
-        <Search placeholder="Buscar órdenes..." />
-        <CreatePurchase />
-      </div>
-      <Suspense key={query + currentPage} fallback={<PurchasesTableSkeleton />}>
-        <OrdenesTable query={query} currentPage={currentPage} />
+    <div className="mx-auto flex max-w-[1160px] flex-col gap-[18px]">
+      <header className="flex flex-wrap items-end gap-4">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-accent-ink">
+            Pedidos de clientes
+          </p>
+          <h1 className="mt-0.5 font-display text-[28px] font-bold leading-[34px] text-primary">Órdenes</h1>
+        </div>
+        <div className="flex w-full flex-wrap items-start gap-2 sm:ml-auto sm:w-auto">
+          <div className="min-w-0 flex-1 sm:w-80 sm:flex-none">
+            <Search placeholder="Buscar lote, orden, cliente o caja" />
+          </div>
+          <Link href="/dashboard/ordenes/crear-orden" className={buttonClasses("primary")}>
+            <PlusIcon className="h-5 w-5" />
+            <span className="hidden sm:inline">Nueva orden</span>
+            <span className="sr-only sm:hidden">Nueva orden</span>
+          </Link>
+        </div>
+      </header>
+
+      <StatusTabs view={view} counts={counts} query={query} />
+
+      <Suspense key={query + currentPage + view} fallback={<PurchasesTableSkeleton />}>
+        <OrdenesTable query={query} currentPage={currentPage} view={view} today={localDay(new Date())} />
       </Suspense>
-      <div className="mt-5 flex w-full justify-center">
-        <Pagination totalPages={totalPages} />
-      </div>
+
+      {totalPages > 1 && (
+        <div className="flex w-full justify-center">
+          <Pagination totalPages={totalPages} />
+        </div>
+      )}
     </div>
   );
 }
