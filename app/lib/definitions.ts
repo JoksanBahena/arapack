@@ -223,3 +223,18 @@ export type OrderRun = {
   status: "PROGRAMADA" | "PRODUCIDA";
   quantity: number;
 };
+
+/** Sugerencias al capturar una orden (GET /purchases/orderDefaults). */
+export type OrderDefaults = {
+  next_lot: string | null;
+  last_order: {
+    order_number: string;
+    arapack_lot: string;
+    receipt_date: string | null;
+    quantity: number;
+    unit_cost: number;
+  } | null;
+};
+
+/** Lo que se muestra de una caja elegida en "Nueva orden". */
+export type OrderLineInfo = OrderDefaults & { box: Box; has_sheet: boolean };

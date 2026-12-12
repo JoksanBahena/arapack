@@ -6,6 +6,7 @@ import type {
   Backorder,
   Box,
   BoxesTable,
+  OrderDefaults,
   OrderRun,
   Program,
   Purchase,
@@ -106,6 +107,14 @@ export function fetchPurchasesPages(query: string, view: PurchaseView = "todas")
 
 export function fetchPurchaseCounts(query: string) {
   return apiFetch<PurchaseCounts>("/purchases/getCounts", { query: { query } });
+}
+
+export function fetchAllBoxes() {
+  return apiFetch<Box[]>("/boxes/getAll");
+}
+
+export function fetchOrderDefaults(symbol = "") {
+  return apiFetch<OrderDefaults>("/purchases/orderDefaults", { query: { symbol } });
 }
 
 export function fetchOrderRuns(arapack_lot: string) {

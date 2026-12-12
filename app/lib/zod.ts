@@ -1,4 +1,5 @@
 import { object, string, z } from "zod";
+import { localDay } from "./utils";
 
 export const createBoxSchema = object({
   client: string({
@@ -563,3 +564,50 @@ export const updateDeliveryInfoSchema = object({
       message: "La cantidad debe ser un número válido mayor o igual a 0",
     }),
 });
+
+// ------------------------------------------------------------ nueva orden
+
+/** Una caja dentro de la orden de compra: se registra como una orden con su propio lote. */
+export const newOrderLineSchema = object({
+  symbol: string().min(1, "Elige la caja"),
+  quantity: z
+    .number({ invalid_type_error: "Escribe la cantidad" })
+    .int("Solo piezas enteras")
+    .min(1, "Debe ser mayor a 0"),
+  estimated_delivery_date: string()
+    .min(1, "Elige la fecha de entrega")
+    .refine((value) => value >= localDay(new Date()), "No puede ser antes de hoy"),
+  unit_cost: z
+    .number({ invalid_type_error: "Escribe el precio" })
+    .min(0.01, "Debe ser mayor a 0"),
+  arapack_lot: string().trim().min(1, "Escribe el lote").max(40, "Máximo 40 caracteres"),
+  repetition_new: z.enum(["REPETICION", "NUEVO"]),
+  comments: string().max(1000, "Máximo 1000 caracteres"),
+});
+
+export const newOrderSchema = object({
+  order_number: string().trim().min(1, "Escribe el número de orden").max(60, "Máximo 60 caracteres"),
+  receipt_date: string()
+    .min(1, "Elige la fecha de recepción")
+    .refine((value) => value <= localDay(new Date()), "No puede ser una fecha futura")
+    .refine((value) => {
+      const limit = new Date();
+      limit.setDate(limit.getDate() - 7);
+      return value >= localDay(limit);
+    }, "No puede ser de hace más de 7 días"),
+  lines: z.array(newOrderLineSchema).min(1, "Agrega al menos una caja"),
+}).superRefine((order, ctx) => {
+  // Cada caja necesita un lote distinto.
+  const seen = new Map<string, number>();
+  order.lines.forEach((line, i) => {
+    const lot = line.arapack_lot.trim();
+    if (!lot) return;
+    if (seen.has(lot)) {
+      ctx.addIssue({ code: "custom", path: ["lines", i, "arapack_lot"], message: "Lote repetido en esta orden" });
+    } else {
+      seen.set(lot, i);
+    }
+  });
+});
+
+export type NewOrderValues = z.infer<typeof newOrderSchema>;

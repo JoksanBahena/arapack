@@ -1,30 +1,40 @@
-import { fetchBoxesSymbols } from "@/app/lib/data";
-import Breadcrumbs from "@/app/ui/breadcrumbs";
-import PurchaseStepperForm from "@/app/ui/ordenes/create-form";
+import { fetchAllBoxes, fetchOrderDefaults } from "@/app/lib/data";
+import { localDay } from "@/app/lib/utils";
+import type { BoxOption } from "@/app/ui/ordenes/box-picker";
+import NewOrderForm from "@/app/ui/ordenes/new-order-form";
+import Link from "next/link";
 
+export const metadata = { title: "Nueva orden" };
+
+// Nueva orden · A+ : formulario por bloques con resumen (A), buscador de cajas con su última
+// orden y lámina compatible (B) y varias cajas por orden de compra (C).
 export default async function Page() {
-  const symbols = await fetchBoxesSymbols();
+  const [boxes, defaults] = await Promise.all([fetchAllBoxes(), fetchOrderDefaults()]);
+  // Al navegador solo va lo que necesita el buscador (no PDFs ni medidas).
+  const options: BoxOption[] = boxes
+    .filter((b) => b.status !== "OBSOLETE")
+    .map((b) => ({
+      symbol: b.symbol,
+      client: b.client,
+      type: b.type,
+      flute: b.flute,
+      liner: b.liner,
+      ect: b.ect,
+      inks: Object.values(b.inks ?? {}).filter(Boolean).length,
+    }));
+
   return (
-    <div>
-      <Breadcrumbs
-        breadcrumbs={[
-          { href: "/dashboard/ordenes", label: "Órdenes" },
-          {
-            href: "/dashboard/ordenes/crear-orden",
-            label: "Registrar orden",
-            active: true,
-          },
-        ]}
-      />
-      <div className="space-y-12">
-        <div className="border-b border-gray-900/10 pb-12">
-          <p className="mt-1 text-sm/6 text-gray-600">
-            Llena el formulario para registrar una nueva orden. Asegúrate de
-            ingresar todos los datos correctamente.
-          </p>
-        </div>
-        <PurchaseStepperForm symbols={symbols}/>
-      </div>
+    <div className="mx-auto flex max-w-[1160px] flex-col gap-[18px]">
+      <header>
+        <p className="text-[13px] text-ink-muted">
+          <Link href="/dashboard/ordenes" className="font-semibold text-primary hover:underline">
+            Órdenes
+          </Link>{" "}
+          / Nueva
+        </p>
+        <h1 className="mt-1 font-display text-[28px] font-bold leading-[34px] text-primary">Nueva orden</h1>
+      </header>
+      <NewOrderForm boxes={options} nextLot={defaults.next_lot} today={localDay(new Date())} />
     </div>
   );
 }

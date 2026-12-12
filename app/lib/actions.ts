@@ -7,6 +7,8 @@ import type {
   ActionResult,
   Box,
   DeliveryInfo,
+  OrderDefaults,
+  OrderLineInfo,
   Program,
   PurchaseForm,
   Sheet,
@@ -118,6 +120,18 @@ export async function toggleSheetStatus(id: string) {
 }
 
 // ---------------------------------------------------------------- pedidos
+
+/** Datos de una caja elegida en "Nueva orden": ficha, última orden, lote sugerido y si hay lámina. */
+export async function getOrderLineInfo(symbol: string) {
+  return run(200, async (): Promise<OrderLineInfo> => {
+    const [box, defaults, selection] = await Promise.all([
+      apiFetch<Box>(`/boxes/getBySymbol/${encodeURIComponent(symbol)}`),
+      apiFetch<OrderDefaults>("/purchases/orderDefaults", { query: { symbol } }),
+      apiFetch<{ valid_sheets: unknown[] }>(`/selections/filter/${encodeURIComponent(symbol)}`),
+    ]);
+    return { ...defaults, box, has_sheet: selection.valid_sheets.length > 0 };
+  });
+}
 
 export async function createPurchase(data: PurchaseForm) {
   return run(201, () => apiFetch("/purchases/create", { method: "POST", body: data }),
