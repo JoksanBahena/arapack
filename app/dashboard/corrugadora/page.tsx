@@ -1,10 +1,8 @@
 import { fetchCurrentUser, fetchProgram } from "@/app/lib/data";
-import { isoWeek } from "@/app/lib/utils";
-import Breadcrumbs from "@/app/ui/breadcrumbs";
+import { isoWeek, localDay } from "@/app/lib/utils";
 import ProgramBoard from "@/app/ui/corrugadora/program-board";
+import ProgramHeader from "@/app/ui/corrugadora/program-header";
 import ProgramSummary from "@/app/ui/corrugadora/program-summary";
-import ProgramToolbar from "@/app/ui/corrugadora/program-toolbar";
-import WeekNav from "@/app/ui/corrugadora/week-nav";
 
 export const metadata = { title: "Programa de corrugadora" };
 
@@ -19,31 +17,30 @@ function parseWeek(params: { year?: string; week?: string }) {
   return current;
 }
 
-async function ProgramContent({ year, week }: { year: number; week: number }) {
-  const [program, user] = await Promise.all([fetchProgram(year, week), fetchCurrentUser()]);
-  const canEdit = user?.role === "admin" || user?.role === "planner";
-
-  return (
-    <>
-      <ProgramToolbar program={program} canEdit={canEdit} />
-      <ProgramSummary program={program} />
-      <ProgramBoard program={program} canEdit={canEdit} />
-    </>
-  );
-}
-
+// Corrugadora · B+ "Hoy primero, con detalle": abre en las corridas de hoy, con la tabla
+// a la izquierda y el detalle de la corrida elegida a la derecha (panel desde abajo en celular).
 export default async function Page(props: {
   searchParams?: Promise<{ year?: string; week?: string }>;
 }) {
   const { year, week } = parseWeek((await props.searchParams) ?? {});
+  const now = new Date();
+  const current = isoWeek(now);
+  const [program, user] = await Promise.all([fetchProgram(year, week), fetchCurrentUser()]);
+  const canEdit = user?.role === "admin" || user?.role === "planner";
 
   return (
-    <div className="space-y-6">
-      <Breadcrumbs
-        breadcrumbs={[{ href: "/dashboard/corrugadora", label: "Programa de corrugadora", active: true }]}
+    <div className="mx-auto flex max-w-[1160px] flex-col gap-5">
+      <ProgramHeader
+        program={program}
+        year={year}
+        week={week}
+        isCurrentWeek={current.year === year && current.week === week}
+        currentWeekHref={`/dashboard/corrugadora?year=${current.year}&week=${current.week}`}
+        canEdit={canEdit}
       />
-      <WeekNav year={year} week={week} />
-      <ProgramContent year={year} week={week} />
+      <ProgramSummary program={program} />
+      {/* key: al cambiar de semana el tablero empieza de cero (día y corrida elegidos). */}
+      <ProgramBoard key={`${year}-${week}`} program={program} canEdit={canEdit} today={localDay(now)} />
     </div>
   );
 }
