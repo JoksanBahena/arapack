@@ -611,3 +611,44 @@ export const newOrderSchema = object({
 });
 
 export type NewOrderValues = z.infer<typeof newOrderSchema>;
+
+// ------------------------------------------------------------ cajas
+
+/** Un campo numérico vacío llega como NaN (valueAsNumber): se toma como "sin valor". */
+const optionalCm = z.preprocess(
+  (v) => (typeof v === "number" && Number.isNaN(v) ? undefined : v),
+  z.number({ invalid_type_error: "Escribe un número" }).min(0, "No puede ser negativo").optional()
+);
+
+export const boxFormSchema = object({
+  client: string().trim().min(1, "Escribe el cliente").max(120, "Máximo 120 caracteres"),
+  symbol: string().trim().min(1, "Escribe el símbolo").max(120, "Máximo 120 caracteres"),
+  type: string().trim().min(1, "Escribe el tipo").max(40, "Máximo 40 caracteres"),
+  length: z
+    .number({ invalid_type_error: "Escribe el largo" })
+    .gt(0, "Debe ser mayor a 0")
+    .max(2000, "Máximo 2000 cm"),
+  width: z
+    .number({ invalid_type_error: "Escribe el ancho" })
+    .gt(0, "Debe ser mayor a 0")
+    .max(1000, "Máximo 1000 cm"),
+  weight: z.number({ invalid_type_error: "Escribe el peso" }).gt(0, "Debe ser mayor a 0"),
+  r1: optionalCm,
+  r2: optionalCm,
+  r3: optionalCm,
+  flute: string().min(1, "Elige la flauta"),
+  liner: string().min(1, "Elige el liner"),
+  ect: z
+    .number({ invalid_type_error: "Escribe el ECT" })
+    .int("Solo números enteros")
+    .min(1, "Debe ser mayor a 0")
+    .max(200, "Máximo 200"),
+  treatment: z.boolean(),
+  inks: z.array(string()).max(4, "Máximo 4 tintas"),
+  pdf: z
+    .custom<FileList | undefined>()
+    .refine((files) => !files?.[0] || files[0].type === "application/pdf", "Solo archivos PDF")
+    .refine((files) => !files?.[0] || files[0].size <= 10 * 1024 * 1024, "Máximo 10 MB"),
+});
+
+export type BoxFormValues = z.infer<typeof boxFormSchema>;

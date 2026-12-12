@@ -1,6 +1,5 @@
 import { fetchBoxesSymbols, fetchSheetById } from "@/app/lib/data";
 import Breadcrumbs from "@/app/ui/breadcrumbs";
-import EditBoxForm from "@/app/ui/cajas/edit-form";
 import EditSheetForm from "@/app/ui/laminas/edit-form";
 
 export default async function Page(props: {

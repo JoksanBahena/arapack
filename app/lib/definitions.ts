@@ -238,3 +238,16 @@ export type OrderDefaults = {
 
 /** Lo que se muestra de una caja elegida en "Nueva orden". */
 export type OrderLineInfo = OrderDefaults & { box: Box; has_sheet: boolean };
+
+/** Filtro de la lista de cajas: todas o un estado. */
+export type BoxView = "todas" | BoxStatus;
+export type BoxCounts = Record<BoxView, number>;
+
+/** Una orden reciente de una caja (GET /purchases/recentBySymbol). */
+export type RecentOrder = {
+  order_number: string;
+  arapack_lot: string;
+  receipt_date: string | null;
+  quantity: number;
+  status: PurchaseStatus;
+};

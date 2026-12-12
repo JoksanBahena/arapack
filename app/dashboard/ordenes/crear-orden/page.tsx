@@ -8,7 +8,8 @@ export const metadata = { title: "Nueva orden" };
 
 // Nueva orden · A+ : formulario por bloques con resumen (A), buscador de cajas con su última
 // orden y lámina compatible (B) y varias cajas por orden de compra (C).
-export default async function Page() {
+export default async function Page(props: { searchParams?: Promise<{ caja?: string }> }) {
+  const initialSymbol = (await props.searchParams)?.caja;
   const [boxes, defaults] = await Promise.all([fetchAllBoxes(), fetchOrderDefaults()]);
   // Al navegador solo va lo que necesita el buscador (no PDFs ni medidas).
   const options: BoxOption[] = boxes
@@ -34,7 +35,12 @@ export default async function Page() {
         </p>
         <h1 className="mt-1 font-display text-[28px] font-bold leading-[34px] text-primary">Nueva orden</h1>
       </header>
-      <NewOrderForm boxes={options} nextLot={defaults.next_lot} today={localDay(new Date())} />
+      <NewOrderForm
+        boxes={options}
+        nextLot={defaults.next_lot}
+        today={localDay(new Date())}
+        initialSymbol={initialSymbol}
+      />
     </div>
   );
 }

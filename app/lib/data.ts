@@ -5,9 +5,12 @@ import { ApiError, apiFetch } from "./api";
 import type {
   Backorder,
   Box,
+  BoxCounts,
   BoxesTable,
+  BoxView,
   OrderDefaults,
   OrderRun,
+  RecentOrder,
   Program,
   Purchase,
   PurchaseCounts,
@@ -47,12 +50,25 @@ export async function fetchCurrentUser(): Promise<SessionUser | null> {
 
 // ---------------------------------------------------------------- cajas
 
-export function fetchFilteredBoxes(query: string, page: number) {
-  return apiFetch<BoxesTable[]>("/boxes/getFilteredBoxes", { query: { query, page } });
+/** El filtro "todas" no se manda: la API lo entiende como sin filtro de estado. */
+const boxStatusParam = (view: BoxView) => (view === "todas" ? {} : { status: view });
+
+export function fetchFilteredBoxes(query: string, page: number, view: BoxView = "todas") {
+  return apiFetch<BoxesTable[]>("/boxes/getFilteredBoxes", {
+    query: { query, page, ...boxStatusParam(view) },
+  });
 }
 
-export function fetchBoxesPages(query: string) {
-  return apiFetch<number>("/boxes/getPages", { query: { query } });
+export function fetchBoxesPages(query: string, view: BoxView = "todas") {
+  return apiFetch<number>("/boxes/getPages", { query: { query, ...boxStatusParam(view) } });
+}
+
+export function fetchBoxCounts(query: string) {
+  return apiFetch<BoxCounts>("/boxes/getCounts", { query: { query } });
+}
+
+export function fetchRecentOrders(symbol: string, limit = 3) {
+  return apiFetch<RecentOrder[]>("/purchases/recentBySymbol", { query: { symbol, limit } });
 }
 
 export function fetchBoxBySymbol(symbol: string) {
@@ -61,6 +77,16 @@ export function fetchBoxBySymbol(symbol: string) {
       `/boxes/getBySymbol/${encodeURIComponent(decodeParam(symbol))}`
     )
   );
+}
+
+/** Para la ficha de la lista: si la caja no existe (p. ej. un enlace viejo) se regresa null. */
+export async function fetchBoxOrNull(symbol: string) {
+  try {
+    return await apiFetch<BoxesTable>(`/boxes/getBySymbol/${encodeURIComponent(symbol)}`);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
 }
 
 export function fetchBoxesSymbols() {

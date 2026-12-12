@@ -1,28 +1,26 @@
-import Breadcrumbs from "@/app/ui/breadcrumbs";
-import BoxForm from "@/app/ui/cajas/create-form";
+import { fetchAllBoxes } from "@/app/lib/data";
+import BoxForm from "@/app/ui/cajas/box-form";
+import Link from "next/link";
 
-export default function Page() {
+export const metadata = { title: "Nueva caja" };
+
+export default async function Page() {
+  const boxes = await fetchAllBoxes();
+  const clients = [...new Set(boxes.map((b) => b.client))].sort();
+  const types = [...new Set(boxes.map((b) => b.type))].sort();
+
   return (
-    <div>
-      <Breadcrumbs
-        breadcrumbs={[
-          { href: "/dashboard/cajas", label: "Cajas" },
-          {
-            href: "/dashboard/cajas/crear-caja",
-            label: "Registrar caja",
-            active: true,
-          },
-        ]}
-      />
-      <div className="space-y-12">
-        <div className="border-b border-gray-900/10 pb-12">
-          <p className="mt-1 text-sm/6 text-gray-600">
-            Llena el formulario para registrar una nueva caja. Asegúrate de
-            ingresar todos los datos correctamente.
-          </p>
-        </div>
-        <BoxForm />
-      </div>
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-4">
+      <header>
+        <p className="text-[13px] text-ink-muted">
+          <Link href="/dashboard/cajas" className="font-semibold text-primary hover:underline">
+            Cajas
+          </Link>{" "}
+          / Nueva
+        </p>
+        <h1 className="mt-1 font-display text-[28px] font-bold leading-[34px] text-primary">Nueva caja</h1>
+      </header>
+      <BoxForm clients={clients} types={types} />
     </div>
   );
 }

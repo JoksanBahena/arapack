@@ -6,6 +6,7 @@ import { ApiError, apiFetch, detailToMessage, publicFetch } from "./api";
 import type {
   ActionResult,
   Box,
+  BoxStatus,
   DeliveryInfo,
   OrderDefaults,
   OrderLineInfo,
@@ -86,6 +87,18 @@ export async function getBoxForPurchase(symbol: string) {
 export async function createBox(formData: FormData) {
   return run(201, () => apiFetch<Box>("/boxes/create", { method: "POST", body: formData }),
     "/dashboard/cajas");
+}
+
+export async function changeBoxStatus(symbol: string, status: BoxStatus) {
+  return run(
+    200,
+    () =>
+      apiFetch<Box>(`/boxes/changeStatus/${encodeURIComponent(symbol)}`, {
+        method: "PATCH",
+        query: { box_status: status },
+      }),
+    "/dashboard/cajas"
+  );
 }
 
 export async function editBox(formData: FormData, id: string) {

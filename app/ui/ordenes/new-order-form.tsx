@@ -13,7 +13,7 @@ import { PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import clsx from "clsx";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type FieldErrors, useFieldArray, useForm, type UseFormRegister, useWatch } from "react-hook-form";
 import BoxPicker, { type BoxOption, boxSpecs } from "./box-picker";
 import { daysUntil } from "./order-status";
@@ -67,10 +67,13 @@ export default function NewOrderForm({
   boxes,
   nextLot,
   today,
+  initialSymbol,
 }: {
   boxes: BoxOption[];
   nextLot: string | null;
   today: string;
+  /** Caja ya elegida al llegar desde su ficha ("Nueva orden con esta caja"). */
+  initialSymbol?: string;
 }) {
   const router = useRouter();
   const form = useForm<NewOrderValues>({
@@ -129,6 +132,16 @@ export default function NewOrderForm({
     }
     setValue(`lines.${at}.repetition_new`, data.last_order ? "REPETICION" : "NUEVO");
   };
+
+  // Si se llegó desde la ficha de una caja, el primer renglón empieza con esa caja.
+  const preselected = useRef(false);
+  useEffect(() => {
+    if (preselected.current || !initialSymbol) return;
+    preselected.current = true;
+    const option = boxes.find((b) => b.symbol === initialSymbol);
+    if (option && fieldsRef.current[0]) void pickBox(fieldsRef.current[0].id, option);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const changeBox = (fieldId: string) =>
     setPicking((prev) => new Set(prev).add(fieldId));
