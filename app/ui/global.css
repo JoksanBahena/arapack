@@ -2,6 +2,194 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Guía de estilos Arapack — tokens de color.
+ * Fuente: https://claude.ai/artifact/XBYXi5cMAdYg3HULXAkUNE
+ * Los valores van como canales RGB para que Tailwind pueda aplicar opacidad (bg-primary/50).
+ * Los colores salen del logo: marino #2C2F52 y kraft #996E52 / #7C5A3C.
+ */
+@layer base {
+  :root {
+    --surface: 247 245 242;        /* #F7F5F2 papel cálido: fondo de página */
+    --surface-raised: 255 255 255; /* tarjetas, tablas, inputs */
+    --surface-sunken: 239 236 231; /* #EFECE7 encabezados de tabla */
+    --sidebar: 44 47 82;           /* #2C2F52 navegación lateral */
+    --ink: 30 32 56;               /* #1E2038 texto principal */
+    --ink-muted: 91 94 115;        /* #5B5E73 texto secundario */
+    --line: 226 223 218;           /* #E2DFDA divisores */
+    --border-strong: 140 143 163;  /* #8C8FA3 borde de inputs y controles */
+
+    --primary: 44 47 82;           /* #2C2F52 marino del logo */
+    --primary-hover: 61 65 112;    /* #3D4170 */
+    --on-primary: 255 255 255;
+    --primary-soft: 231 232 241;   /* #E7E8F1 */
+    --primary-ink: 44 47 82;
+
+    --accent: 124 90 60;           /* #7C5A3C kraft oscuro del logo */
+    --accent-hover: 105 74 48;     /* #694A30 */
+    --on-accent: 255 255 255;
+    --accent-soft: 243 234 224;    /* #F3EAE0 */
+    --accent-ink: 124 90 60;
+
+    --success: 30 107 67;          /* #1E6B43 */
+    --success-soft: 227 242 233;   /* #E3F2E9 */
+    --warning: 138 90 0;           /* #8A5A00 */
+    --warning-soft: 251 240 218;   /* #FBF0DA */
+    --danger: 180 35 24;           /* #B42318 */
+    --danger-soft: 253 231 229;    /* #FDE7E5 */
+    --on-danger: 255 255 255;
+    --focus: 90 95 148;            /* #5A5F94 anillo de foco */
+  }
+
+  /* Tema oscuro, listo para cuando se active con <html data-theme="dark">. */
+  [data-theme='dark'] {
+    --surface: 21 22 42;
+    --surface-raised: 30 32 64;
+    --surface-sunken: 16 17 34;
+    --sidebar: 16 17 34;
+    --ink: 236 236 243;
+    --ink-muted: 164 167 190;
+    --line: 46 49 85;
+    --border-strong: 110 113 148;
+    --primary: 174 179 230;
+    --primary-hover: 196 200 238;
+    --on-primary: 21 22 42;
+    --primary-soft: 42 45 82;
+    --primary-ink: 200 203 240;
+    --accent: 201 165 131;
+    --accent-hover: 211 181 154;
+    --on-accent: 42 26 16;
+    --accent-soft: 58 44 36;
+    --accent-ink: 217 191 164;
+    --success: 143 211 174;
+    --success-soft: 22 53 42;
+    --warning: 242 196 109;
+    --warning-soft: 58 46 20;
+    --danger: 245 163 155;
+    --danger-soft: 67 32 30;
+    --on-danger: 21 22 42;
+    --focus: 174 179 230;
+  }
+
+  body {
+    @apply bg-surface text-ink;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+}
+
+/*
+ * Campo de texto con etiqueta flotante (guía Arapack, opción C).
+ * La etiqueta va DESPUÉS del input y el input lleva placeholder=" " para que
+ * :placeholder-shown sepa si está vacío. Ver app/ui/text-input.tsx.
+ */
+@layer components {
+  .ap-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 52px;
+    padding: 0 14px;
+    background: rgb(var(--surface-raised));
+    border: 1px solid rgb(var(--border-strong));
+    border-radius: 10px;
+    transition: border-color 0.12s, box-shadow 0.12s;
+  }
+  .ap-field:hover {
+    border-color: rgb(var(--ink-muted));
+  }
+  .ap-field:focus-within {
+    border-color: rgb(var(--primary));
+    box-shadow: 0 0 0 1px rgb(var(--primary)), 0 0 0 5px rgb(var(--primary-soft));
+  }
+  .ap-field[data-invalid] {
+    border-color: rgb(var(--danger));
+  }
+  .ap-field[data-invalid]:focus-within {
+    box-shadow: 0 0 0 1px rgb(var(--danger)), 0 0 0 5px rgb(var(--danger-soft));
+  }
+  .ap-field[data-disabled] {
+    background: rgb(var(--surface-sunken));
+    border-color: rgb(var(--line));
+  }
+  .ap-field__input,
+  .ap-field__input:focus {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    box-shadow: none;
+    background: transparent;
+    padding: 16px 0 0;
+    font-size: 15px;
+    color: rgb(var(--ink));
+  }
+  .ap-field--select .ap-field__input {
+    padding-right: 1.75rem;
+    background-position: right -4px center;
+    cursor: pointer;
+  }
+  .ap-field__input:disabled {
+    color: rgb(var(--ink-muted));
+    cursor: not-allowed;
+  }
+  .ap-field__label {
+    position: absolute;
+    left: 14px;
+    top: 15px;
+    max-width: calc(100% - 28px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    line-height: 20px;
+    color: rgb(var(--ink-muted));
+    pointer-events: none;
+    transition: all 0.12s;
+  }
+  .ap-field[data-icon] .ap-field__label {
+    left: 46px;
+  }
+  .ap-field__input:focus + .ap-field__label,
+  .ap-field__input:not(:placeholder-shown) + .ap-field__label,
+  .ap-field--select .ap-field__label,
+  .ap-field__input[type='date'] + .ap-field__label,
+  .ap-field__input[type='time'] + .ap-field__label {
+    top: 6px;
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 600;
+  }
+  .ap-field:focus-within .ap-field__label {
+    color: rgb(var(--primary));
+  }
+  .ap-field[data-invalid] .ap-field__label {
+    color: rgb(var(--danger));
+  }
+  .ap-field__icon {
+    display: flex;
+    flex: none;
+    color: rgb(var(--ink-muted));
+  }
+  .ap-field__icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  .ap-field__affix {
+    flex: none;
+    padding-top: 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgb(var(--ink-muted));
+  }
+}
+
 input[type='number'] {
   -moz-appearance: textfield;
   appearance: textfield;

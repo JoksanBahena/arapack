@@ -10,29 +10,27 @@ const ROLE_LABEL = { admin: "Administrador", planner: "Planeación", viewer: "Co
 export default async function SideNav() {
   const user = await fetchCurrentUser();
   return (
-    <div className="flex h-full flex-col px-3 py-4 md:px-2">
+    <div className="flex h-full flex-col bg-sidebar px-3 py-4 text-white md:px-3">
       <Link
-        className="mb-2 flex h-20 items-end justify-start rounded-md bg-gray-100 p-4 md:h-40"
+        className="mb-3 flex h-20 items-center justify-start rounded-lg bg-surface-raised p-4 md:h-40 md:justify-center"
         href="/dashboard"
       >
-        <div className="w-32 text-black md:w-40">
-          <ArapackLogo />
-        </div>
+        <ArapackLogo />
       </Link>
-      <div className="flex grow flex-row justify-between space-x-2 md:flex-col md:space-x-0 md:space-y-2">
+      <div className="flex grow flex-row justify-between space-x-2 md:flex-col md:space-x-0 md:space-y-1">
         <NavLinks />
-        <div className="hidden h-auto w-full grow rounded-md bg-gray-50 md:block"></div>
+        <div className="hidden h-auto w-full grow md:block"></div>
         {user && (
-          <div className="hidden items-center gap-2 rounded-md bg-gray-50 p-3 text-sm md:flex">
-            <UserCircleIcon className="w-6 text-gray-500" />
+          <div className="hidden items-center gap-2 rounded-md border border-white/10 p-3 text-sm md:flex">
+            <UserCircleIcon className="w-6 text-kraft-200" />
             <div>
-              <p className="font-medium">{user.full_name || user.username}</p>
-              <p className="text-xs text-gray-500">{ROLE_LABEL[user.role]}</p>
+              <p className="font-medium text-white">{user.full_name || user.username}</p>
+              <p className="text-xs text-white/70">{ROLE_LABEL[user.role]}</p>
             </div>
           </div>
         )}
         <form action={logout}>
-          <button className="flex h-[48px] w-full grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3">
+          <button className="flex h-[48px] w-full grow items-center justify-center gap-2 rounded-md p-3 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-kraft-200 md:flex-none md:justify-start md:p-2 md:px-3">
             <PowerIcon className="w-6" />
             <div className="hidden md:block">Cerrar sesión</div>
           </button>

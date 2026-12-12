@@ -24,8 +24,8 @@ export const showConfirmDialog = (
     text: text,
     icon: "warning",
     showCancelButton: true,
-    confirmButtonColor: "#4f46e5",
-    cancelButtonColor: "#d33",
+    confirmButtonColor: "#2C2F52", // primary (marino Arapack)
+    cancelButtonColor: "#8C8FA3", // neutro: cancelar no es una acción destructiva
     confirmButtonText: confirmButtonText,
     cancelButtonText: cancelButtonText,
   }).then((result) => {
