@@ -4,12 +4,12 @@ import {
   HomeIcon,
   ArchiveBoxIcon,
   ClockIcon,
-  Square3Stack3DIcon
+  Square3Stack3DIcon,
+  ClipboardDocumentListIcon,
 } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
-import { AssignmentOutlined } from "@mui/icons-material";
 
 // Map of links to display in the side navigation.
 // Depending on the size of the application, this would be stored in a database.
@@ -33,7 +33,7 @@ const links = [
   {
     name: "Órdenes",
     href: "/dashboard/ordenes",
-    icon: AssignmentOutlined,
+    icon: ClipboardDocumentListIcon,
   },
 ];
 

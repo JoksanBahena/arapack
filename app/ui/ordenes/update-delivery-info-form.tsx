@@ -4,7 +4,7 @@ import { Toast } from "@/app/lib/alerts";
 import { errorOf } from "@/app/lib/forms";
 import { updateDeliveryInfoSchema } from "@/app/lib/zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarMonthOutlined, NumbersOutlined } from "@mui/icons-material";
+import { CalendarDaysIcon, HashtagIcon } from "@heroicons/react/24/outline";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -55,7 +55,7 @@ export default function UpdateDeliveryInfoForm({
         type="date"
         {...form.register("new_delivery_date")}
         error={form.formState.errors.new_delivery_date?.message}
-        iconLeft={<CalendarMonthOutlined />}
+        iconLeft={<CalendarDaysIcon className="h-5 w-5" />}
       />
       <TextInput
         label="Cantidad"
@@ -64,7 +64,7 @@ export default function UpdateDeliveryInfoForm({
         min={1}
         hint="No puede ser menor a lo ya producido o enviado. Si la orden está en un programa, quedará marcado para regenerar."
         error={form.formState.errors.new_quantity?.message}
-        iconLeft={<NumbersOutlined />}
+        iconLeft={<HashtagIcon className="h-5 w-5" />}
         iconRight={<span className="text-sm">pzas</span>}
       />
       <div className="mt-5 flex justify-end gap-2">

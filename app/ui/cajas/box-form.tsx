@@ -6,6 +6,7 @@ import { tintas } from "@/app/lib/constants";
 import type { BoxesTable } from "@/app/lib/definitions";
 import { boxToFormData, errorOf } from "@/app/lib/forms";
 import { boxFormSchema, type BoxFormValues } from "@/app/lib/zod";
+import AddPicker from "@/app/ui/add-picker";
 import { Button, buttonClasses } from "@/app/ui/button";
 import TextInput from "@/app/ui/text-input";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -286,23 +287,13 @@ export default function BoxForm({
               </span>
             ))}
             {inks.length < 4 && (
-              <select
-                aria-label="Agregar tinta"
-                value=""
-                onChange={(e) => {
-                  if (e.target.value) setValue("inks", [...inks, e.target.value], { shouldDirty: true });
-                }}
-                className="h-9 rounded-full border border-dashed border-border-strong bg-surface-raised pl-3 pr-8 text-sm font-semibold text-primary focus:border-primary focus:ring-2 focus:ring-primary-soft"
-              >
-                <option value="">+ Agregar tinta</option>
-                {tintas
+              <AddPicker
+                label="Agregar tinta"
+                options={tintas
                   .filter((t) => !inks.includes(t.value))
-                  .map((t) => (
-                    <option key={t.value} value={t.value}>
-                      {t.label}
-                    </option>
-                  ))}
-              </select>
+                  .map((t) => ({ value: t.value, label: t.label, swatch: inkColor(t.value) }))}
+                onAdd={(ink) => setValue("inks", [...inks, ink], { shouldDirty: true })}
+              />
             )}
           </div>
         </Card>

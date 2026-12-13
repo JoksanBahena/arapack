@@ -5,6 +5,7 @@ import { Toast } from "@/app/lib/alerts";
 import type { SheetFit, SheetsTable } from "@/app/lib/definitions";
 import { errorOf } from "@/app/lib/forms";
 import { sheetFormSchema, type SheetFormValues } from "@/app/lib/zod";
+import AddPicker from "@/app/ui/add-picker";
 import { Button, buttonClasses } from "@/app/ui/button";
 import TextInput from "@/app/ui/text-input";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -257,24 +258,15 @@ export default function SheetForm({
                 </button>
               </span>
             ))}
-            <select
-              aria-label="Agregar caja preferida"
-              value=""
+            <AddPicker
+              label="Agregar caja"
               disabled={!fits?.length}
-              onChange={(e) => {
-                if (e.target.value) setValue("boxes", [...boxes, e.target.value], { shouldDirty: true });
-              }}
-              className="h-8 rounded-full border border-dashed border-border-strong bg-surface-raised pl-3 pr-8 text-[13px] font-semibold text-primary focus:border-primary focus:ring-2 focus:ring-primary-soft disabled:opacity-50"
-            >
-              <option value="">+ Agregar caja</option>
-              {(fits ?? [])
+              emptyText="Todas las cajas que caben ya están agregadas"
+              options={(fits ?? [])
                 .filter((f) => !boxes.includes(f.symbol))
-                .map((f) => (
-                  <option key={f.symbol} value={f.symbol}>
-                    {f.symbol} · {f.client}
-                  </option>
-                ))}
-            </select>
+                .map((f) => ({ value: f.symbol, label: f.symbol, detail: f.client }))}
+              onAdd={(symbol) => setValue("boxes", [...boxes, symbol], { shouldDirty: true })}
+            />
           </div>
           <p className="mb-4 text-xs text-ink-muted">
             Si dos rollos empatan en refile, el programa usa este para esas cajas. Solo se pueden elegir cajas que caben.

@@ -7,6 +7,7 @@ import { formatCurrency, formatDateToLocal, formatNumber } from "@/app/lib/utils
 import { newOrderSchema, type NewOrderValues } from "@/app/lib/zod";
 import { Button, buttonClasses } from "@/app/ui/button";
 import SelectField from "@/app/ui/select-field";
+import TextArea from "@/app/ui/text-area";
 import TextInput from "@/app/ui/text-input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -520,18 +521,14 @@ function LineCard({
             )}
           </div>
           {showComment && (
-            <div>
-              <label htmlFor={`comment-${index}`} className="mb-1 block text-sm font-semibold">
-                Comentario <span className="font-normal text-ink-muted">(opcional)</span>
-              </label>
-              <textarea
-                id={`comment-${index}`}
-                rows={2}
-                {...register(`lines.${index}.comments`)}
-                className="w-full rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary-soft"
-              />
-              {e?.comments?.message && <p className="mt-1 text-sm text-danger">{e.comments.message}</p>}
-            </div>
+            <TextArea
+              label="Comentario"
+              optional
+              rows={2}
+              className="mb-0"
+              {...register(`lines.${index}.comments`)}
+              error={e?.comments?.message}
+            />
           )}
         </>
       )}
