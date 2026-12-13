@@ -652,3 +652,30 @@ export const boxFormSchema = object({
 });
 
 export type BoxFormValues = z.infer<typeof boxFormSchema>;
+
+// ------------------------------------------------------------ láminas
+
+const intField = (label: string, min: number, max: number) =>
+  z
+    .number({ invalid_type_error: `Escribe ${label}` })
+    .int("Solo números enteros")
+    .min(min, `Mínimo ${min}`)
+    .max(max, `Máximo ${max}`);
+
+export const sheetFormSchema = object({
+  roll_width: intField("el ancho", 1, 400),
+  speed: intField("la velocidad", 1, 1000),
+  ect: z.array(z.number().int().min(1).max(200)).min(1, "Elige al menos un ECT"),
+  p1: intField("el gramaje", 0, 1000),
+  p2: intField("el gramaje", 0, 1000),
+  p3: intField("el gramaje", 0, 1000),
+  grams: z.number({ invalid_type_error: "Escribe el gramaje total" }).min(0, "No puede ser negativo"),
+  description: string().max(500, "Máximo 500 caracteres"),
+  available_meters: z.preprocess(
+    (v) => (typeof v === "number" && Number.isNaN(v) ? 0 : v),
+    z.number().int("Solo metros enteros").min(0, "No puede ser negativo")
+  ),
+  boxes: z.array(string()),
+});
+
+export type SheetFormValues = z.infer<typeof sheetFormSchema>;

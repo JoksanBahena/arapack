@@ -251,3 +251,20 @@ export type RecentOrder = {
   quantity: number;
   status: PurchaseStatus;
 };
+
+/** Filtro de la lista de rollos. */
+export type SheetView = "todos" | "activos" | "inactivos";
+export type SheetCounts = Record<SheetView, number>;
+
+/** Cómo se aprovecha un rollo con una caja que va sola (misma cuenta que el programa). */
+export type SheetFit = {
+  symbol: string;
+  client: string;
+  width: number;
+  ect: number;
+  outputs: number;
+  refile: number;
+  needs_authorization: boolean;
+};
+
+export type SheetSummary = { fits: SheetFit[]; week_runs: number; week_meters: number };

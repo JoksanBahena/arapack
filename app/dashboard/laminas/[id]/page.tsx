@@ -1,33 +1,23 @@
-import { fetchSheetById } from "@/app/lib/data";
-import Breadcrumbs from "@/app/ui/breadcrumbs";
-import SheetInfo from "@/app/ui/laminas/sheet-info";
+import { fetchCurrentUser, fetchSheetById } from "@/app/lib/data";
+import SheetCard from "@/app/ui/laminas/sheet-card";
+import Link from "next/link";
 
-export default async function Page(props: {
-  params: Promise<{
-    id: string;
-  }>;
-}) {
+export const metadata = { title: "Rollo" };
+
+// Página propia de un rollo: la misma ficha de la lista.
+export default async function Page(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  const data = await fetchSheetById(params.id);
-
-  if (!data) {
-    return <p>No se encontró la caja.</p>;
-  }
-
+  const [sheet, user] = await Promise.all([fetchSheetById(params.id), fetchCurrentUser()]);
+  const canEdit = user?.role === "admin" || user?.role === "planner";
   return (
-    <div>
-      {/* Breadcrumbs */}
-      <Breadcrumbs
-        breadcrumbs={[
-          { href: "/dashboard/laminas", label: "Láminas" },
-          {
-            label: `${data.roll_width}cm x ${data.p1}g. x ${data.p2}g. x ${data.p3}g.`,
-            href: `/dashboard/laminas/${params.id}`,
-            active: true,
-          },
-        ]}
-      />
-      <SheetInfo data={data} id={params.id} />
+    <div className="mx-auto flex max-w-[760px] flex-col gap-4">
+      <p className="text-[13px] text-ink-muted">
+        <Link href="/dashboard/laminas" className="font-semibold text-primary hover:underline">
+          Láminas
+        </Link>{" "}
+        / Rollo {sheet.roll_width} cm
+      </p>
+      <SheetCard sheet={sheet} canEdit={canEdit} />
     </div>
   );
 }

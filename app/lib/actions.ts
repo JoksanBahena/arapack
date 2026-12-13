@@ -13,6 +13,7 @@ import type {
   Program,
   PurchaseForm,
   Sheet,
+  SheetFit,
   Shipping,
 } from "./definitions";
 import { clearSession, setSession } from "./session";
@@ -121,6 +122,13 @@ export async function editSheet(data: Partial<Sheet>, id: string) {
     200,
     () => apiFetch<Sheet>(`/sheets/update/${encodeURIComponent(id)}`, { method: "PUT", body: data }),
     "/dashboard/laminas"
+  );
+}
+
+/** Qué cajas cabrían en un rollo con ese ancho y ECT (vista previa del formulario). */
+export async function previewSheetFits(rollWidth: number, ect: number[]) {
+  return run(200, () =>
+    apiFetch<SheetFit[]>("/sheets/previewFits", { query: { roll_width: rollWidth, ect } })
   );
 }
 

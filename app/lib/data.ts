@@ -17,7 +17,10 @@ import type {
   PurchasesTable,
   PurchaseView,
   Sheet,
+  SheetCounts,
   SheetsTable,
+  SheetSummary,
+  SheetView,
 } from "./definitions";
 import { getToken } from "./session";
 import type { SessionUser } from "./session";
@@ -95,12 +98,43 @@ export function fetchBoxesSymbols() {
 
 // ---------------------------------------------------------------- láminas
 
-export function fetchFilteredSheets(query: string, page: number) {
-  return apiFetch<SheetsTable[]>("/sheets/getFilteredSheets", { query: { query, page } });
+const sheetActiveParam = (view: SheetView) =>
+  view === "todos" ? {} : { active: view === "activos" };
+
+export function fetchFilteredSheets(query: string, page: number, view: SheetView = "todos") {
+  return apiFetch<SheetsTable[]>("/sheets/getFilteredSheets", {
+    query: { query, page, ...sheetActiveParam(view) },
+  });
 }
 
-export function fetchSheetsPages(query: string) {
-  return apiFetch<number>("/sheets/getPages", { query: { query } });
+export function fetchSheetsPages(query: string, view: SheetView = "todos") {
+  return apiFetch<number>("/sheets/getPages", { query: { query, ...sheetActiveParam(view) } });
+}
+
+export function fetchAllSheets() {
+  return apiFetch<SheetsTable[]>("/sheets/getAll");
+}
+
+export function fetchSheetCounts(query: string) {
+  return apiFetch<SheetCounts>("/sheets/getCounts", { query: { query } });
+}
+
+export function fetchSheetFitCounts() {
+  return apiFetch<Record<string, number>>("/sheets/fitCounts");
+}
+
+export function fetchSheetSummary(id: string) {
+  return apiFetch<SheetSummary>(`/sheets/summary/${encodeURIComponent(id)}`);
+}
+
+/** Para la ficha de la lista: un id que ya no existe regresa null. */
+export async function fetchSheetOrNull(id: string) {
+  try {
+    return await apiFetch<SheetsTable>(`/sheets/getById/${encodeURIComponent(id)}`);
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 404 || error.status === 422)) return null;
+    throw error;
+  }
 }
 
 export function fetchSheetById(id: string) {

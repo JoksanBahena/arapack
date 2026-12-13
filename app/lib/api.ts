@@ -30,7 +30,7 @@ function detailToMessage(detail: unknown): string {
 
 type FetchOptions = Omit<RequestInit, "body"> & {
   body?: unknown;
-  query?: Record<string, string | number | boolean | undefined>;
+  query?: Record<string, string | number | boolean | (string | number)[] | undefined>;
 };
 
 /**
@@ -43,7 +43,8 @@ export async function apiFetch<T>(path: string, options: FetchOptions = {}): Pro
 
   const url = new URL(path, API_URL);
   for (const [key, value] of Object.entries(options.query ?? {})) {
-    if (value !== undefined && value !== "") url.searchParams.set(key, String(value));
+    if (Array.isArray(value)) value.forEach((item) => url.searchParams.append(key, String(item)));
+    else if (value !== undefined && value !== "") url.searchParams.set(key, String(value));
   }
 
   const headers = new Headers(options.headers);
