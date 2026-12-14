@@ -30,6 +30,13 @@ export function middleware(request: NextRequest) {
     if (token) response.cookies.delete(SESSION_COOKIE);
     return response;
   }
+  // El backend rechazó el token aunque no haya vencido (usuario desactivado, clave
+  // rotada…): se borra la cookie y se muestra el login, sin volver a /dashboard.
+  if (pathname === "/" && request.nextUrl.searchParams.has("expired")) {
+    const response = NextResponse.next();
+    if (token) response.cookies.delete(SESSION_COOKIE);
+    return response;
+  }
   if (pathname === "/" && loggedIn) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
