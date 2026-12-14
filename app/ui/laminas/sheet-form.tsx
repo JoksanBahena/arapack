@@ -117,12 +117,12 @@ export default function SheetForm({
       description: values.description.trim(),
       ect: [...values.ect].sort((a, b) => a - b),
     };
-    const result = sheet ? await editSheet(data, sheet._id) : await createSheet({ ...data, status: true });
+    const result = sheet ? await editSheet(data, sheet.id) : await createSheet({ ...data, status: true });
     if (!result.ok) {
       Toast.fire({ icon: "error", title: errorOf(result, "No se pudo guardar el rollo") });
       return;
     }
-    const id = sheet?._id ?? (result.data as { _id?: string } | undefined)?._id;
+    const id = sheet?.id ?? (result.data as { id?: string } | undefined)?.id;
     Toast.fire({ icon: "success", title: sheet ? "Rollo actualizado" : `Rollo ${values.roll_width} cm registrado` });
     router.push(id ? `/dashboard/laminas?rollo=${id}` : "/dashboard/laminas");
   };
@@ -289,7 +289,7 @@ export default function SheetForm({
           <Button type="submit" size="lg" disabled={formState.isSubmitting}>
             {formState.isSubmitting ? "Guardando…" : sheet ? "Guardar cambios" : "Guardar rollo"}
           </Button>
-          <Link href={sheet ? `/dashboard/laminas?rollo=${sheet._id}` : "/dashboard/laminas"} className={buttonClasses("ghost")}>
+          <Link href={sheet ? `/dashboard/laminas?rollo=${sheet.id}` : "/dashboard/laminas"} className={buttonClasses("ghost")}>
             Cancelar
           </Link>
           <p className="text-center text-xs text-ink-muted">

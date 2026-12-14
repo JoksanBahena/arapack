@@ -1,9 +1,4 @@
-import {
-  fetchBackorders,
-  fetchMonthlyInvoice,
-  fetchMonthlyKilograms,
-  fetchProgram,
-} from "@/app/lib/data";
+import { fetchBackorders, fetchMonthStats, fetchProgram } from "@/app/lib/data";
 import { isoWeek } from "@/app/lib/utils";
 import { buttonClasses } from "@/app/ui/button";
 import ActionCards from "@/app/ui/dashboard/action-cards";
@@ -19,12 +14,8 @@ export const metadata = { title: "Inicio" };
 export default async function Page() {
   const now = new Date();
   const { year, week } = isoWeek(now);
-  const [monthlyInvoice, backorders, monthlyKilograms, program] = await Promise.all([
-    fetchMonthlyInvoice(),
-    fetchBackorders(),
-    fetchMonthlyKilograms(),
-    fetchProgram(year, week),
-  ]);
+  const [{ invoice: monthlyInvoice, kilograms: monthlyKilograms }, backorders, program] =
+    await Promise.all([fetchMonthStats(), fetchBackorders(), fetchProgram(year, week)]);
 
   const today = new Intl.DateTimeFormat("es-MX", {
     weekday: "long",

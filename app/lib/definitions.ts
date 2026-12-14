@@ -1,9 +1,18 @@
-// Tipos de los datos que devuelve la API (moprocor-back).
+// Tipos de los datos que devuelve la API (moprocor-back, /v1).
+
+/** Una página de una lista (GET /v1/boxes, /v1/sheets, /v1/orders). */
+export type Page<T> = {
+  items: T[];
+  total: number;
+  page: number;
+  pages: number;
+  page_size: number;
+};
 
 export type BoxStatus = "APPROVED" | "PENDING" | "OBSOLETE";
 
 export type Box = {
-  _id?: string;
+  id?: string;
   symbol: string;
   ect: number;
   liner: string;
@@ -25,10 +34,10 @@ export type Box = {
   pdf_link: string;
 };
 
-export type BoxesTable = Box & { _id: string };
+export type BoxesTable = Box & { id: string };
 
 export type Sheet = {
-  _id?: string;
+  id?: string;
   roll_width: number;
   p1: number;
   p2: number;
@@ -42,7 +51,7 @@ export type Sheet = {
   status: boolean;
 };
 
-export type SheetsTable = Sheet & { _id: string };
+export type SheetsTable = Sheet & { id: string };
 
 export type PurchaseStatus = "ABIERTO" | "PARCIAL" | "COMPLETADO" | "CANCELADO";
 export type ProductionStatus = "PENDIENTE" | "PARCIAL" | "PRODUCIDO";
@@ -55,7 +64,7 @@ export type Shipping = {
 };
 
 export type Purchase = {
-  _id?: string;
+  id?: string;
   receipt_date: string;
   order_number: string;
   client: string;
@@ -85,7 +94,7 @@ export type Purchase = {
   week_of_year?: number;
 };
 
-export type PurchasesTable = Purchase & { _id: string };
+export type PurchasesTable = Purchase & { id: string };
 
 /** Vistas de la lista de órdenes (botones de filtro). */
 export type PurchaseView = "activas" | "retrasadas" | "semana" | "completadas" | "canceladas" | "todas";
@@ -116,6 +125,9 @@ export type DeliveryInfo = {
   new_quantity?: number;
 };
 
+/** Facturación (con IVA) y kilos de las órdenes recibidas en el mes. */
+export type MonthStats = { year: number; month: number; invoice: number; kilograms: number };
+
 export type Backorder = {
   arapack_lot: string;
   estimated_delivery_date: string;
@@ -138,7 +150,7 @@ export type ProcessedBox = {
 };
 
 export type ProductionRun = {
-  _id: string;
+  id: string;
   program_id: string;
   run_key: string;
   sequence: number;
@@ -224,7 +236,7 @@ export type OrderRun = {
   quantity: number;
 };
 
-/** Sugerencias al capturar una orden (GET /purchases/orderDefaults). */
+/** Sugerencias al capturar una orden (GET /v1/orders/defaults). */
 export type OrderDefaults = {
   next_lot: string | null;
   last_order: {
@@ -243,7 +255,7 @@ export type OrderLineInfo = OrderDefaults & { box: Box; has_sheet: boolean };
 export type BoxView = "todas" | BoxStatus;
 export type BoxCounts = Record<BoxView, number>;
 
-/** Una orden reciente de una caja (GET /purchases/recentBySymbol). */
+/** Una orden reciente de una caja (GET /v1/orders/recent). */
 export type RecentOrder = {
   order_number: string;
   arapack_lot: string;

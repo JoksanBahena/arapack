@@ -1,10 +1,4 @@
-import {
-  fetchBoxCounts,
-  fetchBoxesPages,
-  fetchBoxOrNull,
-  fetchCurrentUser,
-  fetchFilteredBoxes,
-} from "@/app/lib/data";
+import { fetchBoxCounts, fetchBoxesPage, fetchBoxOrNull, fetchCurrentUser } from "@/app/lib/data";
 import { buttonClasses } from "@/app/ui/button";
 import BoxCard from "@/app/ui/cajas/box-card";
 import { parseBoxView } from "@/app/ui/cajas/box-status";
@@ -34,9 +28,8 @@ export default async function Page(props: {
   const view = parseBoxView(searchParams?.estado);
   const chosen = searchParams?.caja;
 
-  const [boxes, totalPages, counts, user, chosenBox] = await Promise.all([
-    fetchFilteredBoxes(query, currentPage, view),
-    fetchBoxesPages(query, view),
+  const [{ items: boxes, pages: totalPages }, counts, user, chosenBox] = await Promise.all([
+    fetchBoxesPage(query, currentPage, view),
     fetchBoxCounts(query),
     fetchCurrentUser(),
     chosen ? fetchBoxOrNull(chosen) : Promise.resolve(null),

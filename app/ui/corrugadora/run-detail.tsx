@@ -56,7 +56,7 @@ export default function RunDetail({
   onDelete: () => void;
   onClose: () => void;
 }) {
-  const state = states.get(segment._id) ?? "scheduled";
+  const state = states.get(segment.id) ?? "scheduled";
   const { sheet } = segment;
   const first = group.segments[0];
   const last = group.segments[group.segments.length - 1];
@@ -185,7 +185,7 @@ export default function RunDetail({
         <div className="mt-4 flex flex-col gap-2 print:hidden">
           {group.segments.map((seg) => (
             <button
-              key={seg._id}
+              key={seg.id}
               disabled={busy}
               onClick={() => onToggleProduced(seg)}
               className={clsx(

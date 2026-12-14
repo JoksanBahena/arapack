@@ -51,11 +51,11 @@ export default function LaminasTable({
       ) : (
         <ul>
           {sheets.map((s) => {
-            const active = s._id === selected;
-            const fits = fitCounts[s._id];
+            const active = s.id === selected;
+            const fits = fitCounts[s.id];
             return (
               <li
-                key={s._id}
+                key={s.id}
                 className={clsx(
                   "flex items-center border-b border-line",
                   active ? "bg-primary-soft shadow-[inset_3px_0_0_rgb(var(--primary))]" : "hover:bg-surface",
@@ -63,7 +63,7 @@ export default function LaminasTable({
                 )}
               >
                 <Link
-                  href={hrefFor(s._id)}
+                  href={hrefFor(s.id)}
                   aria-current={active ? "true" : undefined}
                   className={clsx(
                     "flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-0.5 px-4 py-3 text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus md:items-center md:px-[18px]",
@@ -85,7 +85,7 @@ export default function LaminasTable({
                 </Link>
                 <span className="flex w-[76px] flex-none justify-start pr-4">
                   {canEdit ? (
-                    <ActiveToggle id={s._id} active={s.status} label={`Rollo ${s.roll_width} cm activo`} />
+                    <ActiveToggle id={s.id} active={s.status} label={`Rollo ${s.roll_width} cm activo`} />
                   ) : (
                     <Badge tone={s.status ? "success" : "neutral"}>{s.status ? "Activo" : "Inactivo"}</Badge>
                   )}

@@ -1,10 +1,9 @@
 import {
   fetchCurrentUser,
-  fetchFilteredSheets,
   fetchSheetCounts,
   fetchSheetFitCounts,
   fetchSheetOrNull,
-  fetchSheetsPages,
+  fetchSheetsPage,
 } from "@/app/lib/data";
 import { buttonClasses } from "@/app/ui/button";
 import { parseSheetView } from "@/app/ui/laminas/sheet-status";
@@ -35,9 +34,8 @@ export default async function Page(props: {
   const view = parseSheetView(searchParams?.estado);
   const chosen = searchParams?.rollo;
 
-  const [sheets, totalPages, counts, fitCounts, user, chosenSheet] = await Promise.all([
-    fetchFilteredSheets(query, currentPage, view),
-    fetchSheetsPages(query, view),
+  const [{ items: sheets, pages: totalPages }, counts, fitCounts, user, chosenSheet] = await Promise.all([
+    fetchSheetsPage(query, currentPage, view),
     fetchSheetCounts(query),
     fetchSheetFitCounts(),
     fetchCurrentUser(),
@@ -86,7 +84,7 @@ export default async function Page(props: {
           <LaminasTable
             sheets={sheets}
             fitCounts={fitCounts}
-            selected={sheet?._id}
+            selected={sheet?.id}
             hrefFor={hrefFor}
             canEdit={canEdit}
             query={query}
@@ -101,7 +99,7 @@ export default async function Page(props: {
 
         {sheet && (
           <div className={clsx("lg:col-span-2 lg:block lg:min-h-0 lg:overflow-y-auto", explicit ? "order-first lg:order-none" : "hidden")}>
-            <Suspense key={sheet._id} fallback={<CardSkeleton />}>
+            <Suspense key={sheet.id} fallback={<CardSkeleton />}>
               <SheetCard sheet={sheet} canEdit={canEdit} closeHref={listHref} />
             </Suspense>
           </div>

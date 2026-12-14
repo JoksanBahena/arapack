@@ -1,4 +1,4 @@
-import { fetchPurchaseCounts, fetchPurchasesPages } from "@/app/lib/data";
+import { fetchPurchaseCounts } from "@/app/lib/data";
 import { localDay } from "@/app/lib/utils";
 import { buttonClasses } from "@/app/ui/button";
 import { parseView } from "@/app/ui/ordenes/order-status";
@@ -13,6 +13,9 @@ import { Suspense } from "react";
 
 export const metadata = { title: "Órdenes" };
 
+/** Órdenes por página (el tamaño de página por defecto de la API). */
+const PAGE_SIZE = 10;
+
 // Órdenes · propuesta A "Lista con filtros": botones por estado, avance de producción y envío,
 // y qué tan cerca (o atrasada) está cada entrega.
 export default async function Page(props: {
@@ -22,10 +25,8 @@ export default async function Page(props: {
   const query = searchParams?.query || "";
   const currentPage = Number(searchParams?.page) || 1;
   const view = parseView(searchParams?.view);
-  const [totalPages, counts] = await Promise.all([
-    fetchPurchasesPages(query, view),
-    fetchPurchaseCounts(query),
-  ]);
+  const counts = await fetchPurchaseCounts(query);
+  const totalPages = Math.ceil(counts[view] / PAGE_SIZE);
 
   return (
     <div className="mx-auto flex max-w-[1600px] flex-col gap-4 md:h-full md:min-h-0">

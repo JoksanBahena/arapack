@@ -126,7 +126,7 @@ export default function ProgramBoard({
     groups.flatMap((group) =>
       group.segments
         .filter((s) => dayOf(s) === day)
-        .map((segment) => ({ group, segment, state: states.get(segment._id) ?? "scheduled" }))
+        .map((segment) => ({ group, segment, state: states.get(segment.id) ?? "scheduled" }))
     );
   // Si el día elegido ya no tiene corridas (p. ej. se quitó la última), se muestra la semana.
   const activeView = view === WEEK || days.includes(view) ? view : WEEK;
@@ -135,13 +135,13 @@ export default function ProgramBoard({
 
   // Corrida elegida: la que tocó el usuario o, por defecto, la que corre ahora / la siguiente pendiente.
   const selected =
-    visible.find((r) => r.segment._id === selectedId) ??
+    visible.find((r) => r.segment.id === selectedId) ??
     visible.find((r) => r.state === "running") ??
     visible.find((r) => r.state !== "produced") ??
     visible[0];
 
   const choose = (segment: ProductionRun) => {
-    setSelectedId(segment._id);
+    setSelectedId(segment.id);
     setSheetOpen(true);
   };
   const changeView = (next: string) => {
@@ -158,7 +158,7 @@ export default function ProgramBoard({
 
   // Las filas se arrastran por segmento (una corrida partida en 2 días aparece 2 veces),
   // pero lo que se mueve es la corrida completa.
-  const groupOfSegment = (id: string) => groups.find((g) => g.segments.some((s) => s._id === id))?.key;
+  const groupOfSegment = (id: string) => groups.find((g) => g.segments.some((s) => s.id === id))?.key;
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over) return;
     const from = movable.findIndex((g) => g.key === groupOfSegment(String(active.id)));
@@ -197,7 +197,7 @@ export default function ProgramBoard({
   const onToggleProduced = (segment: ProductionRun) =>
     startTransition(async () => {
       const next = segment.status === "PRODUCIDA" ? "PROGRAMADA" : "PRODUCIDA";
-      const result = await setRunStatus(segment._id, next);
+      const result = await setRunStatus(segment.id, next);
       Toast.fire(
         result.ok
           ? {
@@ -298,7 +298,7 @@ export default function ProgramBoard({
 
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
             <SortableContext
-              items={visible.filter((r) => !r.group.locked).map((r) => r.segment._id)}
+              items={visible.filter((r) => !r.group.locked).map((r) => r.segment.id)}
               strategy={verticalListSortingStrategy}
             >
               {sections.map(({ day, rows }) => (
@@ -314,10 +314,10 @@ export default function ProgramBoard({
                   )}
                   {rows.map((row) => (
                     <RunRow
-                      key={row.segment._id}
+                      key={row.segment.id}
                       row={row}
                       number={numberOf(row.group.key)}
-                      selected={selected?.segment._id === row.segment._id}
+                      selected={selected?.segment.id === row.segment.id}
                       draggable={canEdit && !row.group.locked}
                       onSelect={() => choose(row.segment)}
                     />
@@ -436,7 +436,7 @@ function RunRow({
 }) {
   const { segment, state } = row;
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: segment._id,
+    id: segment.id,
     disabled: !draggable,
   });
   const { sheet } = segment;

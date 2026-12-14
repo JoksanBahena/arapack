@@ -160,10 +160,9 @@ export default function BoxForm({
           gcmi_4: values.inks[3] ?? "",
         },
         pdf_link: values.pdf?.[0] ? [values.pdf[0]] : [],
-      },
-      editing ? "pdf_file" : "file"
+      }
     );
-    const result = editing ? await editBox(data, box._id) : await createBox(data);
+    const result = editing ? await editBox(data, box.id) : await createBox(data);
     if (!result.ok) {
       if (result.status === 409) form.setError("symbol", { message: result.error });
       Toast.fire({ icon: "error", title: errorOf(result, "No se pudo guardar la caja") });

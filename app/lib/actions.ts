@@ -54,7 +54,7 @@ export async function authenticate(
 
   let response: Response;
   try {
-    response = await publicFetch("/auth/login", {
+    response = await publicFetch("/v1/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username, password }),
@@ -82,21 +82,21 @@ export async function logout() {
 // ---------------------------------------------------------------- cajas
 
 export async function getBoxForPurchase(symbol: string) {
-  return run(200, () => apiFetch<Box>(`/boxes/getBySymbol/${encodeURIComponent(symbol)}`));
+  return run(200, () => apiFetch<Box>("/v1/boxes/lookup", { query: { symbol } }));
 }
 
 export async function createBox(formData: FormData) {
-  return run(201, () => apiFetch<Box>("/boxes/create", { method: "POST", body: formData }),
+  return run(201, () => apiFetch<Box>("/v1/boxes", { method: "POST", body: formData }),
     "/dashboard/cajas");
 }
 
-export async function changeBoxStatus(symbol: string, status: BoxStatus) {
+export async function changeBoxStatus(id: string, status: BoxStatus) {
   return run(
     200,
     () =>
-      apiFetch<Box>(`/boxes/changeStatus/${encodeURIComponent(symbol)}`, {
+      apiFetch<Box>(`/v1/boxes/${encodeURIComponent(id)}/status`, {
         method: "PATCH",
-        query: { box_status: status },
+        body: { status },
       }),
     "/dashboard/cajas"
   );
@@ -105,7 +105,7 @@ export async function changeBoxStatus(symbol: string, status: BoxStatus) {
 export async function editBox(formData: FormData, id: string) {
   return run(
     200,
-    () => apiFetch<Box>(`/boxes/update/${encodeURIComponent(id)}`, { method: "PUT", body: formData }),
+    () => apiFetch<Box>(`/v1/boxes/${encodeURIComponent(id)}`, { method: "PUT", body: formData }),
     "/dashboard/cajas"
   );
 }
@@ -113,14 +113,14 @@ export async function editBox(formData: FormData, id: string) {
 // ---------------------------------------------------------------- láminas
 
 export async function createSheet(data: Sheet) {
-  return run(201, () => apiFetch<Sheet>("/sheets/create", { method: "POST", body: data }),
+  return run(201, () => apiFetch<Sheet>("/v1/sheets", { method: "POST", body: data }),
     "/dashboard/laminas");
 }
 
 export async function editSheet(data: Partial<Sheet>, id: string) {
   return run(
     200,
-    () => apiFetch<Sheet>(`/sheets/update/${encodeURIComponent(id)}`, { method: "PUT", body: data }),
+    () => apiFetch<Sheet>(`/v1/sheets/${encodeURIComponent(id)}`, { method: "PATCH", body: data }),
     "/dashboard/laminas"
   );
 }
@@ -128,14 +128,19 @@ export async function editSheet(data: Partial<Sheet>, id: string) {
 /** Qué cajas cabrían en un rollo con ese ancho y ECT (vista previa del formulario). */
 export async function previewSheetFits(rollWidth: number, ect: number[]) {
   return run(200, () =>
-    apiFetch<SheetFit[]>("/sheets/previewFits", { query: { roll_width: rollWidth, ect } })
+    apiFetch<SheetFit[]>("/v1/sheets/preview-fits", { query: { roll_width: rollWidth, ect } })
   );
 }
 
-export async function toggleSheetStatus(id: string) {
+/** Activa o desactiva un rollo (el valor deseado, no un "invertir": repetirlo no cambia nada). */
+export async function setSheetActive(id: string, active: boolean) {
   return run(
     200,
-    () => apiFetch<Sheet>(`/sheets/changeStatus/${encodeURIComponent(id)}`, { method: "PATCH" }),
+    () =>
+      apiFetch<Sheet>(`/v1/sheets/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: { status: active },
+      }),
     "/dashboard/laminas"
   );
 }
@@ -146,24 +151,24 @@ export async function toggleSheetStatus(id: string) {
 export async function getOrderLineInfo(symbol: string) {
   return run(200, async (): Promise<OrderLineInfo> => {
     const [box, defaults, selection] = await Promise.all([
-      apiFetch<Box>(`/boxes/getBySymbol/${encodeURIComponent(symbol)}`),
-      apiFetch<OrderDefaults>("/purchases/orderDefaults", { query: { symbol } }),
-      apiFetch<{ valid_sheets: unknown[] }>(`/selections/filter/${encodeURIComponent(symbol)}`),
+      apiFetch<Box>("/v1/boxes/lookup", { query: { symbol } }),
+      apiFetch<OrderDefaults>("/v1/orders/defaults", { query: { symbol } }),
+      apiFetch<{ valid_sheets: unknown[] }>("/v1/boxes/compatibility", { query: { symbol } }),
     ]);
     return { ...defaults, box, has_sheet: selection.valid_sheets.length > 0 };
   });
 }
 
 export async function createPurchase(data: PurchaseForm) {
-  return run(201, () => apiFetch("/purchases/create", { method: "POST", body: data }),
+  return run(201, () => apiFetch("/v1/orders", { method: "POST", body: data }),
     "/dashboard");
 }
 
 export async function createShipping(data: Shipping, arapack_lot: string) {
   return run(
     200,
-    () => apiFetch(`/purchases/createShipping/${encodeURIComponent(arapack_lot)}`, {
-      method: "PATCH",
+    () => apiFetch(`/v1/orders/${encodeURIComponent(arapack_lot)}/shipments`, {
+      method: "POST",
       body: data,
     }),
     "/dashboard"
@@ -173,9 +178,8 @@ export async function createShipping(data: Shipping, arapack_lot: string) {
 export async function completeShipping(arapack_lot: string, index: number) {
   return run(
     200,
-    () => apiFetch(`/purchases/completeShipping/${encodeURIComponent(arapack_lot)}`, {
-      method: "PATCH",
-      query: { index },
+    () => apiFetch(`/v1/orders/${encodeURIComponent(arapack_lot)}/shipments/${index}/complete`, {
+      method: "POST",
     }),
     "/dashboard"
   );
@@ -184,9 +188,9 @@ export async function completeShipping(arapack_lot: string, index: number) {
 export async function updateDeliveryInfo(arapack_lot: string, data: DeliveryInfo) {
   return run(
     200,
-    () => apiFetch(`/purchases/update_delivery_date/${encodeURIComponent(arapack_lot)}`, {
+    () => apiFetch(`/v1/orders/${encodeURIComponent(arapack_lot)}`, {
       method: "PATCH",
-      body: data,
+      body: { estimated_delivery_date: data.new_delivery_date, quantity: data.new_quantity },
     }),
     "/dashboard"
   );
@@ -195,9 +199,9 @@ export async function updateDeliveryInfo(arapack_lot: string, data: DeliveryInfo
 export async function changeStatusPurchase(arapack_lot: string, new_status: string) {
   return run(
     200,
-    () => apiFetch(`/purchases/changeStatus/${encodeURIComponent(arapack_lot)}`, {
+    () => apiFetch(`/v1/orders/${encodeURIComponent(arapack_lot)}/status`, {
       method: "PATCH",
-      query: { new_status },
+      body: { status: new_status },
     }),
     "/dashboard"
   );
@@ -210,7 +214,7 @@ const PROGRAM_PATH = "/dashboard/corrugadora";
 export async function generateProgram(year: number, week: number, force = false) {
   return run(
     200,
-    () => apiFetch<Program>("/program/generate", { method: "POST", query: { year, week, force } }),
+    () => apiFetch<Program>(`/v1/programs/${year}/${week}/generate`, { method: "POST", query: { force } }),
     PROGRAM_PATH
   );
 }
@@ -218,7 +222,7 @@ export async function generateProgram(year: number, week: number, force = false)
 export async function publishProgram(programId: string) {
   return run(
     200,
-    () => apiFetch<Program>(`/program/${encodeURIComponent(programId)}/publish`, { method: "POST" }),
+    () => apiFetch<Program>(`/v1/programs/${encodeURIComponent(programId)}/publish`, { method: "POST" }),
     PROGRAM_PATH
   );
 }
@@ -226,7 +230,7 @@ export async function publishProgram(programId: string) {
 export async function reorderProgram(programId: string, runKeys: string[]) {
   return run(
     200,
-    () => apiFetch<Program>(`/program/${encodeURIComponent(programId)}/order`, {
+    () => apiFetch<Program>(`/v1/programs/${encodeURIComponent(programId)}/order`, {
       method: "PUT",
       body: { run_keys: runKeys },
     }),
@@ -238,7 +242,7 @@ export async function deleteProgramRun(programId: string, runKey: string) {
   return run(
     200,
     () => apiFetch<Program>(
-      `/program/${encodeURIComponent(programId)}/runs/${encodeURIComponent(runKey)}`,
+      `/v1/programs/${encodeURIComponent(programId)}/runs/${encodeURIComponent(runKey)}`,
       { method: "DELETE" }
     ),
     PROGRAM_PATH
@@ -248,7 +252,7 @@ export async function deleteProgramRun(programId: string, runKey: string) {
 export async function setRunStatus(runId: string, status: "PROGRAMADA" | "PRODUCIDA") {
   return run(
     200,
-    () => apiFetch(`/program/runs/${encodeURIComponent(runId)}/status`, {
+    () => apiFetch(`/v1/runs/${encodeURIComponent(runId)}`, {
       method: "PATCH",
       body: { status },
     }),

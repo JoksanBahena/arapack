@@ -23,7 +23,7 @@ type BoxFormValues = {
 };
 
 /** Convierte los valores del formulario de caja al multipart que espera la API. */
-export function boxToFormData(values: BoxFormValues, fileField: "file" | "pdf_file"): FormData {
+export function boxToFormData(values: BoxFormValues): FormData {
   const data = new FormData();
   data.append("symbol", values.symbol.trim());
   data.append("ect", String(values.ect));
@@ -46,7 +46,7 @@ export function boxToFormData(values: BoxFormValues, fileField: "file" | "pdf_fi
   });
 
   const file = values.pdf_link?.[0];
-  if (file) data.append(fileField, file);
+  if (file) data.append("file", file);
   return data;
 }
 

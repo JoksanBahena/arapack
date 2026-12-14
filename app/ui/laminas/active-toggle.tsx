@@ -1,6 +1,6 @@
 "use client";
 
-import { toggleSheetStatus } from "@/app/lib/actions";
+import { setSheetActive } from "@/app/lib/actions";
 import { Toast } from "@/app/lib/alerts";
 import { errorOf } from "@/app/lib/forms";
 import clsx from "clsx";
@@ -23,8 +23,9 @@ export default function ActiveToggle({
 
   const toggle = () =>
     startTransition(async () => {
-      setOptimistic(!optimistic);
-      const result = await toggleSheetStatus(id);
+      const next = !optimistic;
+      setOptimistic(next);
+      const result = await setSheetActive(id, next);
       if (!result.ok) Toast.fire({ icon: "error", title: errorOf(result, "No se pudo cambiar el rollo") });
     });
 

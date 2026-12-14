@@ -30,7 +30,15 @@ const CONFIRM: Record<BoxStatus, { title: string; text: string; button: string }
 };
 
 // Cajas · menú ⋯ para cambiar el estado de la caja.
-export default function BoxStatusMenu({ symbol, status }: { symbol: string; status: BoxStatus }) {
+export default function BoxStatusMenu({
+  id,
+  symbol,
+  status,
+}: {
+  id: string;
+  symbol: string;
+  status: BoxStatus;
+}) {
   const router = useRouter();
   const menu = useRef<HTMLDetailsElement>(null);
   const options: BoxStatus[] =
@@ -40,7 +48,7 @@ export default function BoxStatusMenu({ symbol, status }: { symbol: string; stat
     menu.current?.removeAttribute("open");
     const c = CONFIRM[next];
     showConfirmDialog(c.title, c.text, c.button, "Volver", async () => {
-      const result = await changeBoxStatus(symbol, next);
+      const result = await changeBoxStatus(id, next);
       if (result.ok) {
         router.refresh();
         Toast.fire({ icon: "success", title: `${symbol}: ${BOX_STATUS_LABEL[next].toLowerCase()}` });

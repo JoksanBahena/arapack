@@ -17,7 +17,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
             Láminas
           </Link>{" "}
           /{" "}
-          <Link href={`/dashboard/laminas?rollo=${sheet._id}`} className="font-semibold text-primary hover:underline">
+          <Link href={`/dashboard/laminas?rollo=${sheet.id}`} className="font-semibold text-primary hover:underline">
             Rollo {sheet.roll_width} cm
           </Link>{" "}
           / Editar

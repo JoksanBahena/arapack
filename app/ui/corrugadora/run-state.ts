@@ -43,7 +43,7 @@ export function groupRuns(runs: ProductionRun[]): RunGroup[] {
   }));
 }
 
-/** Estado de cada segmento (por _id). Con `now` null (antes de montar) no se deduce nada por horario. */
+/** Estado de cada segmento (por id). Con `now` null (antes de montar) no se deduce nada por horario. */
 export function segmentStates(runs: ProductionRun[], now: number | null, today: string) {
   const states = new Map<string, RunState>();
   const byStart = [...runs].sort(
@@ -64,7 +64,7 @@ export function segmentStates(runs: ProductionRun[], now: number | null, today: 
       nextMarked = true;
     } else state = fallback;
     if (start > (now ?? Infinity) && state !== "produced") nextMarked = true;
-    states.set(s._id, state);
+    states.set(s.id, state);
   }
   return states;
 }

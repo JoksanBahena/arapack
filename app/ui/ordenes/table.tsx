@@ -1,4 +1,4 @@
-import { fetchFilteredPurchases } from "@/app/lib/data";
+import { fetchOrdersPage } from "@/app/lib/data";
 import type { PurchasesTable, PurchaseView } from "@/app/lib/definitions";
 import { formatDateToLocal, formatNumber } from "@/app/lib/utils";
 import { Badge } from "@/app/ui/badge";
@@ -87,7 +87,7 @@ export default async function OrdenesTable({
   view: PurchaseView;
   today: string;
 }) {
-  const data = await fetchFilteredPurchases(query, currentPage, view);
+  const { items: data } = await fetchOrdersPage(query, currentPage, view);
 
   return (
     <section className="overflow-hidden rounded-lg border border-line bg-surface-raised md:min-h-0 md:flex-1 md:overflow-y-auto">
@@ -111,7 +111,7 @@ export default async function OrdenesTable({
       ) : (
         <ul>
           {data.map((purchase) => (
-            <Row key={purchase._id} purchase={purchase} today={today} />
+            <Row key={purchase.id} purchase={purchase} today={today} />
           ))}
         </ul>
       )}

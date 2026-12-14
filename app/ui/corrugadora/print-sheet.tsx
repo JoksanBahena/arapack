@@ -35,7 +35,7 @@ export default function PrintSheet({
               </thead>
               <tbody>
                 {segments.map(({ group, segment: s }) => (
-                  <tr key={s._id} className="border-b border-line align-top">
+                  <tr key={s.id} className="border-b border-line align-top">
                     <td className="py-1 pr-2 font-bold">
                       C{numberOf(group.key)}
                       {s.segment_count > 1 && ` (${s.segment_index}/${s.segment_count})`}

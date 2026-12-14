@@ -10,9 +10,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (!token) return new Response("No autenticado", { status: 401 });
 
   const { id } = await params;
-  if (!/^[a-f0-9]{24}$/i.test(id)) return new Response("No encontrado", { status: 404 });
+  // Los ids son UUID: cualquier otra cosa no llega al backend.
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    return new Response("No encontrado", { status: 404 });
+  }
 
-  const upstream = await fetch(new URL(`/boxes/pdf/${id}`, API_URL), {
+  const upstream = await fetch(new URL(`/v1/boxes/${id}/pdf`, API_URL), {
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
   });

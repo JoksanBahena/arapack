@@ -86,7 +86,7 @@ export default async function BoxCard({
         <Field label="Tratamiento">{box.treatment ? "Sí" : "No"}</Field>
         <Field label="Ficha PDF">
           {box.pdf_link ? (
-            <a href={`/api/boxes/${box._id}/pdf`} target="_blank" rel="noopener" className="text-primary underline">
+            <a href={`/api/boxes/${box.id}/pdf`} target="_blank" rel="noopener" className="text-primary underline">
               Ver PDF
             </a>
           ) : (
@@ -124,7 +124,7 @@ export default async function BoxCard({
         ) : (
           <ul className="flex flex-wrap gap-1.5">
             {compat.valid_sheets.map((s) => (
-              <li key={s._id} className="rounded-sm bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
+              <li key={s.id} className="rounded-sm bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
                 ✓ Rollo {s.roll_width} cm · ECT {s.ect.join("/")}
               </li>
             ))}
@@ -165,7 +165,7 @@ export default async function BoxCard({
           <Link href={`/dashboard/cajas/${href}/editar-caja`} className={buttonClasses("secondary")}>
             Editar
           </Link>
-          <BoxStatusMenu symbol={box.symbol} status={box.status} />
+          <BoxStatusMenu id={box.id} symbol={box.symbol} status={box.status} />
         </footer>
       )}
     </article>

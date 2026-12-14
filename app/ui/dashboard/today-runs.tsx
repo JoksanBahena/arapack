@@ -163,7 +163,7 @@ export default function TodayRuns({ program, now }: { program: Program; now: Dat
       ) : (
         rows.map(({ segment, state, progress }) => (
           <RunRow
-            key={segment._id}
+            key={segment.id}
             segment={segment}
             number={numberOf(segment)}
             state={state}

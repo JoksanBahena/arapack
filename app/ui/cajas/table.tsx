@@ -53,7 +53,7 @@ export default function CajasTable({
             const active = box.symbol === selected;
             const inks = boxInks(box.inks).length;
             return (
-              <li key={box._id}>
+              <li key={box.id}>
                 <Link
                   href={hrefFor(box.symbol)}
                   aria-current={active ? "true" : undefined}

@@ -32,7 +32,7 @@ export default async function SheetCard({
   canEdit: boolean;
   closeHref?: string;
 }) {
-  const summary = await fetchSheetSummary(sheet._id).catch((error) => {
+  const summary = await fetchSheetSummary(sheet.id).catch((error) => {
     if (error instanceof ApiError) return null;
     throw error;
   });
@@ -130,15 +130,15 @@ export default async function SheetCard({
 
       {canEdit && (
         <footer className="flex flex-wrap items-center gap-2 pt-1">
-          <Link href={`/dashboard/laminas/${sheet._id}/editar-lamina`} className={buttonClasses("secondary")}>
+          <Link href={`/dashboard/laminas/${sheet.id}/editar-lamina`} className={buttonClasses("secondary")}>
             Editar
           </Link>
-          <Link href={`/dashboard/laminas/crear-lamina?desde=${sheet._id}`} className={buttonClasses("ghost")}>
+          <Link href={`/dashboard/laminas/crear-lamina?desde=${sheet.id}`} className={buttonClasses("ghost")}>
             Duplicar
           </Link>
           <span className="ml-auto flex items-center gap-2 text-[13px] text-ink-muted">
             Activo
-            <ActiveToggle id={sheet._id} active={sheet.status} label={`Rollo ${sheet.roll_width} cm activo`} />
+            <ActiveToggle id={sheet.id} active={sheet.status} label={`Rollo ${sheet.roll_width} cm activo`} />
           </span>
         </footer>
       )}
