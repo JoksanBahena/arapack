@@ -4,12 +4,16 @@
 // React para poder llamarlo desde cualquier función. Quien lo dibuja es app/ui/feedback.tsx,
 // montado una sola vez en app/layout.tsx, así los avisos sobreviven al cambiar de página.
 
+import type { ReactNode } from "react";
+
 export type ToastKind = "success" | "error" | "info";
 export type ToastItem = { id: number; kind: ToastKind; text: string };
 
 export type ConfirmOptions = {
   title: string;
-  text: string;
+  text?: string;
+  /** Contenido propio (una ficha, una lista…) cuando una frase no alcanza. */
+  details?: ReactNode;
   /** Texto del botón que sigue adelante: di la acción ("Quitar"), no "Sí". */
   confirm: string;
   cancel?: string;

@@ -126,16 +126,20 @@ function ConfirmDialog({ confirm }: { confirm: ReturnType<typeof feedbackStore.g
       // El navegador puede forzar el cierre (p. ej. con un segundo Escape): también es un "no".
       onClose={() => !ref.current?.open && cancel()}
       onClick={(e) => e.target === ref.current && cancel()}
-      className="w-[min(440px,calc(100vw-2rem))] rounded-lg border border-line bg-surface-raised p-0 text-ink shadow-lg backdrop:bg-ink/40"
+      className={clsx(
+        confirm?.details ? "w-[min(520px,calc(100vw-2rem))]" : "w-[min(440px,calc(100vw-2rem))]",
+        "rounded-lg border border-line bg-surface-raised p-0 text-ink shadow-lg backdrop:bg-ink/40"
+      )}
     >
       {confirm && (
         <div className="p-6">
           <h2 id="confirm-title" className="font-display text-lg font-bold text-primary">
             {confirm.title}
           </h2>
-          <p id="confirm-text" className="mt-2 max-h-[50vh] overflow-y-auto whitespace-pre-line break-words text-sm leading-6 text-ink-muted">
-            {confirm.text}
-          </p>
+          <div id="confirm-text">
+            {confirm.text && <p className="mt-2 text-sm text-ink-muted">{confirm.text}</p>}
+            {confirm.details && <div className="mt-4">{confirm.details}</div>}
+          </div>
           <div className="mt-6 flex flex-wrap justify-end gap-2">
             <Button type="button" variant="secondary" onClick={cancel}>
               {confirm.cancel ?? "Cancelar"}

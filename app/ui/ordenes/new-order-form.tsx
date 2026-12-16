@@ -18,6 +18,7 @@ import { useEffect, useRef, useState } from "react";
 import { type FieldErrors, useFieldArray, useForm, type UseFormRegister, useWatch } from "react-hook-form";
 import BoxPicker, { type BoxOption, boxSpecs } from "./box-picker";
 import { daysUntil } from "./order-status";
+import OrderSummary from "./order-summary";
 
 type LineInfo =
   | { status: "loading"; option: BoxOption }
@@ -171,7 +172,7 @@ export default function NewOrderForm({
 
   const onSubmit = async (values: NewOrderValues) => {
     // Todas las fichas deben estar leídas antes de preguntar, para no registrar solo una parte.
-    const ready: { line: NewOrderValues["lines"][number]; box: Box }[] = [];
+    const ready: { line: NewOrderValues["lines"][number]; box: Box; hasSheet: boolean }[] = [];
     for (const [i, line] of values.lines.entries()) {
       const entry = info[fields[i].id];
       if (entry?.status !== "ready") {
@@ -183,22 +184,26 @@ export default function NewOrderForm({
         });
         return;
       }
-      ready.push({ line, box: entry.data.box });
+      ready.push({ line, box: entry.data.box, hasSheet: entry.data.has_sheet });
     }
 
-    const total = ready.reduce((sum, { line }) => sum + line.quantity * line.unit_cost, 0) * 1.16;
     const ok = await confirmDialog({
       title: ready.length === 1 ? "¿Registrar esta orden?" : `¿Registrar ${ready.length} órdenes?`,
-      text: [
-        `Orden de compra ${values.order_number.trim()} · ${ready[0].box.client}`,
-        ...ready.map(
-          ({ line, box }) =>
-            `• Lote ${line.arapack_lot.trim()}: ${formatNumber(line.quantity)} pzas de ${box.symbol}, ` +
-            // Mediodía: con solo la fecha, JavaScript la toma en UTC y mostraría el día anterior.
-            `entrega ${formatDateToLocal(`${line.estimated_delivery_date}T12:00:00`)}`
-        ),
-        `Total con IVA: ${formatCurrency(total)}`,
-      ].join("\n"),
+      details: (
+        <OrderSummary
+          orderNumber={values.order_number.trim()}
+          client={ready[0].box.client}
+          today={today}
+          lines={ready.map(({ line, box, hasSheet }) => ({
+            symbol: box.symbol,
+            lot: line.arapack_lot.trim(),
+            quantity: line.quantity,
+            unitCost: line.unit_cost,
+            delivery: line.estimated_delivery_date,
+            hasSheet,
+          }))}
+        />
+      ),
       confirm: ready.length === 1 ? "Registrar orden" : `Registrar ${ready.length} órdenes`,
       cancel: "Revisar",
     });
