@@ -1,8 +1,8 @@
 "use client";
 
 import { createPurchase, getOrderLineInfo } from "@/app/lib/actions";
-import { toast } from "@/app/lib/alerts";
-import type { OrderLineInfo } from "@/app/lib/definitions";
+import { confirmDialog, toast } from "@/app/lib/alerts";
+import type { Box, OrderLineInfo } from "@/app/lib/definitions";
 import { formatCurrency, formatDateToLocal, formatNumber } from "@/app/lib/utils";
 import { newOrderSchema, type NewOrderValues } from "@/app/lib/zod";
 import { Button, buttonClasses } from "@/app/ui/button";
@@ -170,18 +170,45 @@ export default function NewOrderForm({
       : `Registrar ${n} órdenes`;
 
   const onSubmit = async (values: NewOrderValues) => {
+    // Todas las fichas deben estar leídas antes de preguntar, para no registrar solo una parte.
+    const ready: { line: NewOrderValues["lines"][number]; box: Box }[] = [];
+    for (const [i, line] of values.lines.entries()) {
+      const entry = info[fields[i].id];
+      if (entry?.status !== "ready") {
+        setError(`lines.${i}.symbol`, {
+          message:
+            entry?.status === "loading"
+              ? "Todavía se está leyendo la ficha de esta caja; intenta de nuevo"
+              : "No se pudo leer la ficha de esta caja; elígela de nuevo",
+        });
+        return;
+      }
+      ready.push({ line, box: entry.data.box });
+    }
+
+    const total = ready.reduce((sum, { line }) => sum + line.quantity * line.unit_cost, 0) * 1.16;
+    const ok = await confirmDialog({
+      title: ready.length === 1 ? "¿Registrar esta orden?" : `¿Registrar ${ready.length} órdenes?`,
+      text: [
+        `Orden de compra ${values.order_number.trim()} · ${ready[0].box.client}`,
+        ...ready.map(
+          ({ line, box }) =>
+            `• Lote ${line.arapack_lot.trim()}: ${formatNumber(line.quantity)} pzas de ${box.symbol}, ` +
+            // Mediodía: con solo la fecha, JavaScript la toma en UTC y mostraría el día anterior.
+            `entrega ${formatDateToLocal(`${line.estimated_delivery_date}T12:00:00`)}`
+        ),
+        `Total con IVA: ${formatCurrency(total)}`,
+      ].join("\n"),
+      confirm: ready.length === 1 ? "Registrar orden" : `Registrar ${ready.length} órdenes`,
+      cancel: "Revisar",
+    });
+    if (!ok) return;
+
     // Se registran una por una; si una falla, las anteriores ya quedaron y se quitan del formulario.
     let created = 0;
     const lots: string[] = [];
-    for (let i = 0; i < values.lines.length; i++) {
-      const line = values.lines[i];
-      const entry = info[fields[i].id];
-      if (entry?.status !== "ready") {
-        setError(`lines.${i}.symbol`, { message: "No se pudo leer la ficha de esta caja; elígela de nuevo" });
-        break;
-      }
-      const box = entry.data.box;
-      setSaving({ done: i, total: values.lines.length });
+    for (const [i, { line, box }] of ready.entries()) {
+      setSaving({ done: i, total: ready.length });
       const result = await createPurchase({
         receipt_date: values.receipt_date,
         order_number: values.order_number.trim(),
@@ -217,7 +244,6 @@ export default function NewOrderForm({
       lots.push(line.arapack_lot.trim());
     }
     setSaving(null);
-    if (created === 0) return;
     toast.success(created === 1 ? `Orden ${lots[0]} registrada` : `${created} órdenes registradas`);
     router.push(created === 1 ? `/dashboard/ordenes/${encodeURIComponent(lots[0])}` : "/dashboard/ordenes?view=activas");
   };

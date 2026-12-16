@@ -133,7 +133,7 @@ function ConfirmDialog({ confirm }: { confirm: ReturnType<typeof feedbackStore.g
           <h2 id="confirm-title" className="font-display text-lg font-bold text-primary">
             {confirm.title}
           </h2>
-          <p id="confirm-text" className="mt-2 text-sm text-ink-muted">
+          <p id="confirm-text" className="mt-2 max-h-[50vh] overflow-y-auto whitespace-pre-line break-words text-sm leading-6 text-ink-muted">
             {confirm.text}
           </p>
           <div className="mt-6 flex flex-wrap justify-end gap-2">
