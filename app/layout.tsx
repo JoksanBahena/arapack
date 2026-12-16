@@ -1,4 +1,5 @@
 import "@/app/ui/global.css";
+import Feedback from "@/app/ui/feedback";
 import { fontVariables } from "@/app/ui/fonts";
 
 export default function RootLayout({
@@ -8,7 +9,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es" className={fontVariables}>
-      <body className="font-sans antialiased">{children}</body>
+      <body className="font-sans antialiased">
+        {children}
+        <Feedback />
+      </body>
     </html>
   );
 }

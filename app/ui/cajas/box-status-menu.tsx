@@ -1,7 +1,7 @@
 "use client";
 
 import { changeBoxStatus } from "@/app/lib/actions";
-import { showConfirmDialog, Toast } from "@/app/lib/alerts";
+import { confirmDialog, toast } from "@/app/lib/alerts";
 import type { BoxStatus } from "@/app/lib/definitions";
 import { errorOf } from "@/app/lib/forms";
 import { buttonClasses } from "@/app/ui/button";
@@ -44,18 +44,24 @@ export default function BoxStatusMenu({
   const options: BoxStatus[] =
     status === "APPROVED" ? ["PENDING", "OBSOLETE"] : status === "PENDING" ? ["APPROVED", "OBSOLETE"] : ["APPROVED"];
 
-  const change = (next: BoxStatus) => {
+  const change = async (next: BoxStatus) => {
     menu.current?.removeAttribute("open");
     const c = CONFIRM[next];
-    showConfirmDialog(c.title, c.text, c.button, "Volver", async () => {
-      const result = await changeBoxStatus(id, next);
-      if (result.ok) {
-        router.refresh();
-        Toast.fire({ icon: "success", title: `${symbol}: ${BOX_STATUS_LABEL[next].toLowerCase()}` });
-      } else {
-        Toast.fire({ icon: "error", title: errorOf(result, "No se pudo cambiar el estado") });
-      }
+    const ok = await confirmDialog({
+      title: c.title,
+      text: c.text,
+      confirm: c.button,
+      cancel: "Volver",
+      danger: next === "OBSOLETE",
     });
+    if (!ok) return;
+    const result = await changeBoxStatus(id, next);
+    if (result.ok) {
+      router.refresh();
+      toast.success(`${symbol}: ${BOX_STATUS_LABEL[next].toLowerCase()}`);
+    } else {
+      toast.error(errorOf(result, "No se pudo cambiar el estado"));
+    }
   };
 
   return (

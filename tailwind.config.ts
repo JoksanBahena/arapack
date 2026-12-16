@@ -126,6 +126,12 @@ const config: Config = {
             transform: 'translateX(100%)',
           },
         },
+        'toast-in': {
+          from: { opacity: '0', transform: 'translateY(-8px)' },
+        },
+      },
+      animation: {
+        'toast-in': 'toast-in 160ms ease-out',
       },
     },
   },

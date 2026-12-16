@@ -1,6 +1,6 @@
 "use client";
 import { completeShipping } from "@/app/lib/actions";
-import { showConfirmDialog, Toast } from "@/app/lib/alerts";
+import { confirmDialog, toast } from "@/app/lib/alerts";
 import type { Shipping } from "@/app/lib/definitions";
 import { errorOf } from "@/app/lib/forms";
 import { formatDateToLocal, formatNumber } from "@/app/lib/utils";
@@ -21,25 +21,21 @@ export default function ShippingRow({
   canEdit: boolean;
 }) {
   const router = useRouter();
-  const handleClick = () =>
-    showConfirmDialog(
-      "¿Marcar este envío como entregado?",
-      "Confirma que el cliente ya recibió las piezas. No se puede deshacer.",
-      "Marcar entregado",
-      "Cancelar",
-      async () => {
-        const response = await completeShipping(arapack_lot, index_list);
-        if (response.status === 200) {
-          router.refresh();
-          Toast.fire({ icon: "success", title: "Envío marcado como entregado" });
-        } else {
-          Toast.fire({
-            icon: "error",
-            title: errorOf(response, "Error al marcar el envío como entregado"),
-          });
-        }
-      }
-    );
+  const handleClick = async () => {
+    const ok = await confirmDialog({
+      title: "¿Marcar este envío como entregado?",
+      text: "Confirma que el cliente ya recibió las piezas. No se puede deshacer.",
+      confirm: "Marcar entregado",
+    });
+    if (!ok) return;
+    const response = await completeShipping(arapack_lot, index_list);
+    if (response.status === 200) {
+      router.refresh();
+      toast.success("Envío marcado como entregado");
+    } else {
+      toast.error(errorOf(response, "Error al marcar el envío como entregado"));
+    }
+  };
 
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line py-3 text-sm">

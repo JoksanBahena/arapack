@@ -1,6 +1,6 @@
 "use client";
 import { createShipping } from "@/app/lib/actions";
-import { Toast } from "@/app/lib/alerts";
+import { toast } from "@/app/lib/alerts";
 import { errorOf } from "@/app/lib/forms";
 import { formatNumber } from "@/app/lib/utils";
 import { createShippingSchema } from "@/app/lib/zod";
@@ -41,9 +41,9 @@ export default function DeliveryForm({
       form.reset();
       onDone();
       router.refresh();
-      Toast.fire({ icon: "success", title: "Envío registrado" });
+      toast.success("Envío registrado");
     } else {
-      Toast.fire({ icon: "error", title: errorOf(response, "Error al registrar el envío") });
+      toast.error(errorOf(response, "Error al registrar el envío"));
     }
   };
 

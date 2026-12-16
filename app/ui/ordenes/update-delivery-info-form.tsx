@@ -1,6 +1,6 @@
 "use client";
 import { updateDeliveryInfo } from "@/app/lib/actions";
-import { Toast } from "@/app/lib/alerts";
+import { toast } from "@/app/lib/alerts";
 import { errorOf } from "@/app/lib/forms";
 import { updateDeliveryInfoSchema } from "@/app/lib/zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -39,12 +39,9 @@ export default function UpdateDeliveryInfoForm({
     if (response.status === 200) {
       onDone();
       router.refresh();
-      Toast.fire({ icon: "success", title: "Entrega actualizada" });
+      toast.success("Entrega actualizada");
     } else {
-      Toast.fire({
-        icon: "error",
-        title: errorOf(response, "Error al actualizar la información de entrega"),
-      });
+      toast.error(errorOf(response, "Error al actualizar la información de entrega"));
     }
   };
 

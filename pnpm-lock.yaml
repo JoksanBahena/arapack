@@ -54,9 +54,6 @@ importers:
       server-only:
         specifier: ^0.0.1
         version: 0.0.1
-      sweetalert2:
-        specifier: ^11.26.27
-        version: 11.26.27
       tailwindcss:
         specifier: 3.4.19
         version: 3.4.19
@@ -729,9 +726,6 @@ packages:
     resolution: {integrity: sha512-ot0WnXS9fgdkgIcePe6RHNk1WA8+muPa6cSjeR3V8K27q9BB1rTE3R1p7Hv0z1ZyAc8s6Vvv8DIyWf681MAt0w==}
     engines: {node: '>= 0.4'}
 
-  sweetalert2@11.26.27:
-    resolution: {integrity: sha512-HG5fWGnuouqu3m74KMvhNZDISPUgQiEHgXWaQIUPwnPFHwNJmZhGK5gz+NsXtf/Vgu8cgp4Mhytvvpy5adS9cw==}
-
   tailwindcss@3.4.19:
     resolution: {integrity: sha512-3ofp+LL8E+pK/JuPLPggVAIaEuhvIz4qNcf3nA1Xn2o/7fb7s/TYpHhwGDv1ZU3PkBluUVaF8PyCHcm48cKLWQ==}
     engines: {node: '>=14.0.0'}
@@ -1329,8 +1323,6 @@ snapshots:
       ts-interface-checker: 0.1.13
 
   supports-preserve-symlinks-flag@1.0.0: {}
-
-  sweetalert2@11.26.27: {}
 
   tailwindcss@3.4.19:
     dependencies:

@@ -1,7 +1,7 @@
 "use client";
 
 import { createBox, editBox } from "@/app/lib/actions";
-import { Toast } from "@/app/lib/alerts";
+import { toast } from "@/app/lib/alerts";
 import { tintas } from "@/app/lib/constants";
 import type { BoxesTable } from "@/app/lib/definitions";
 import { boxToFormData, errorOf } from "@/app/lib/forms";
@@ -165,11 +165,11 @@ export default function BoxForm({
     const result = editing ? await editBox(data, box.id) : await createBox(data);
     if (!result.ok) {
       if (result.status === 409) form.setError("symbol", { message: result.error });
-      Toast.fire({ icon: "error", title: errorOf(result, "No se pudo guardar la caja") });
+      toast.error(errorOf(result, "No se pudo guardar la caja"));
       return;
     }
     const symbol = values.symbol.trim();
-    Toast.fire({ icon: "success", title: editing ? `${symbol} actualizada` : `${symbol} registrada` });
+    toast.success(editing ? `${symbol} actualizada` : `${symbol} registrada`);
     router.push(`/dashboard/cajas?caja=${encodeURIComponent(symbol)}`);
   };
 

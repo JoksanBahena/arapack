@@ -1,7 +1,7 @@
 "use client";
 
 import { createSheet, editSheet, previewSheetFits } from "@/app/lib/actions";
-import { Toast } from "@/app/lib/alerts";
+import { toast } from "@/app/lib/alerts";
 import type { SheetFit, SheetsTable } from "@/app/lib/definitions";
 import { errorOf } from "@/app/lib/forms";
 import { sheetFormSchema, type SheetFormValues } from "@/app/lib/zod";
@@ -119,11 +119,11 @@ export default function SheetForm({
     };
     const result = sheet ? await editSheet(data, sheet.id) : await createSheet({ ...data, status: true });
     if (!result.ok) {
-      Toast.fire({ icon: "error", title: errorOf(result, "No se pudo guardar el rollo") });
+      toast.error(errorOf(result, "No se pudo guardar el rollo"));
       return;
     }
     const id = sheet?.id ?? (result.data as { id?: string } | undefined)?.id;
-    Toast.fire({ icon: "success", title: sheet ? "Rollo actualizado" : `Rollo ${values.roll_width} cm registrado` });
+    toast.success(sheet ? "Rollo actualizado" : `Rollo ${values.roll_width} cm registrado`);
     router.push(id ? `/dashboard/laminas?rollo=${id}` : "/dashboard/laminas");
   };
 

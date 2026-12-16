@@ -1,7 +1,7 @@
 "use client";
 
 import { generateProgram, publishProgram } from "@/app/lib/actions";
-import { showConfirmDialog, Toast } from "@/app/lib/alerts";
+import { confirmDialog, toast } from "@/app/lib/alerts";
 import type { Program } from "@/app/lib/definitions";
 import { formatDateToLocal, formatTime, mondayOfIsoWeek, shiftWeek } from "@/app/lib/utils";
 import { Badge } from "@/app/ui/badge";
@@ -60,57 +60,47 @@ export default function ProgramHeader({
       if (result.ok) {
         const runs = result.data?.summary.runs ?? 0;
         const elsewhere = result.data?.elsewhere.length ?? 0;
-        Toast.fire({
-          icon: runs || !elsewhere ? "success" : "info",
-          title: runs
-            ? `Programa generado: ${runs} corridas`
-            : elsewhere
-              ? "Los pedidos pendientes ya están programados en otra semana"
-              : "No hay pedidos pendientes por programar",
-        });
+        if (runs) toast.success(`Programa generado: ${runs} corridas`);
+        else if (elsewhere) toast.info("Los pedidos pendientes ya están programados en otra semana");
+        else toast.info("No hay pedidos pendientes por programar");
       } else {
-        Toast.fire({ icon: "error", title: result.error });
+        toast.error(result.error);
       }
     });
 
-  const onGenerate = () => {
-    if (published) {
-      showConfirmDialog(
-        "El programa ya está publicado",
-        "Al regenerarlo se reemplazan las corridas que no se han producido y vuelve a borrador.",
-        "Regenerar",
-        "Cancelar",
-        () => generate(true)
+  const onGenerate = async () => {
+    if (published || hasRuns) {
+      const ok = await confirmDialog(
+        published
+          ? {
+              title: "El programa ya está publicado",
+              text: "Al regenerarlo se reemplazan las corridas que no se han producido y vuelve a borrador.",
+              confirm: "Regenerar",
+            }
+          : {
+              title: "¿Regenerar el programa?",
+              text: "Se perderán los cambios manuales de las corridas que no se han producido.",
+              confirm: "Regenerar",
+            }
       );
-    } else if (hasRuns) {
-      showConfirmDialog(
-        "¿Regenerar el programa?",
-        "Se perderán los cambios manuales de las corridas que no se han producido.",
-        "Regenerar",
-        "Cancelar",
-        () => generate(false)
-      );
-    } else {
-      generate(false);
+      if (!ok) return;
     }
+    generate(published);
   };
 
-  const onPublish = () =>
-    showConfirmDialog(
-      "¿Publicar el programa?",
-      "El programa quedará listo para piso de producción.",
-      "Publicar",
-      "Cancelar",
-      () =>
-        startTransition(async () => {
-          const result = await publishProgram(program.id!);
-          Toast.fire(
-            result.ok
-              ? { icon: "success", title: "Programa publicado" }
-              : { icon: "error", title: result.error }
-          );
-        })
-    );
+  const onPublish = async () => {
+    const ok = await confirmDialog({
+      title: "¿Publicar el programa?",
+      text: "El programa quedará listo para piso de producción.",
+      confirm: "Publicar",
+    });
+    if (!ok) return;
+    startTransition(async () => {
+      const result = await publishProgram(program.id!);
+      if (result.ok) toast.success("Programa publicado");
+      else toast.error(result.error);
+    });
+  };
 
   return (
     <header className="flex flex-wrap items-center gap-x-4 gap-y-3">

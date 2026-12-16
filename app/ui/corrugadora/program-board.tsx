@@ -1,7 +1,7 @@
 "use client";
 
 import { deleteProgramRun, reorderProgram, setRunStatus } from "@/app/lib/actions";
-import { showConfirmDialog, Toast } from "@/app/lib/alerts";
+import { confirmDialog, toast } from "@/app/lib/alerts";
 import type { ProductionRun, Program } from "@/app/lib/definitions";
 import { formatNumber, formatTime, formatWeekday } from "@/app/lib/utils";
 import {
@@ -112,12 +112,12 @@ export default function ProgramBoard({
   useEffect(() => {
     if (!sheetOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      // Con el modal de captura abierto, Escape solo cierra el modal.
-      if (e.key === "Escape" && !reporting) setSheetOpen(false);
+      // Con un modal o una confirmación encima, Escape solo cierra eso.
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) setSheetOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [sheetOpen, reporting]);
+  }, [sheetOpen]);
 
   if (!program.id) return null;
 
@@ -158,7 +158,7 @@ export default function ProgramBoard({
     startTransition(async () => {
       setOptimisticGroups([...locked, ...reordered]);
       const result = await reorderProgram(program.id!, reordered.map((g) => g.key));
-      if (!result.ok) Toast.fire({ icon: "error", title: result.error });
+      if (!result.ok) toast.error(result.error);
     });
 
   // Las filas se arrastran por segmento (una corrida partida en 2 días aparece 2 veces),
@@ -178,43 +178,40 @@ export default function ProgramBoard({
     reorder(arrayMove(movable, from, to));
   };
 
-  const onDelete = (key: string) =>
-    showConfirmDialog(
-      "¿Quitar esta corrida del programa?",
-      "Las piezas quedarán pendientes y se recalculan los horarios de las demás corridas.",
-      "Quitar",
-      "Cancelar",
-      () =>
-        startTransition(async () => {
-          const result = await deleteProgramRun(program.id!, key);
-          if (result.ok) {
-            setSelectedId(null);
-            setSheetOpen(false);
-          }
-          Toast.fire(
-            result.ok
-              ? { icon: "success", title: "Corrida quitada" }
-              : { icon: "error", title: result.error }
-          );
-        })
-    );
+  const onDelete = async (key: string) => {
+    const ok = await confirmDialog({
+      title: "¿Quitar esta corrida del programa?",
+      text: "Las piezas quedarán pendientes y se recalculan los horarios de las demás corridas.",
+      confirm: "Quitar",
+      danger: true,
+    });
+    if (!ok) return;
+    startTransition(async () => {
+      const result = await deleteProgramRun(program.id!, key);
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      setSelectedId(null);
+      setSheetOpen(false);
+      toast.success("Corrida quitada");
+    });
+  };
 
-  const onUndoProduced = (segment: ProductionRun) =>
-    showConfirmDialog(
-      "¿Deshacer la producción de esta corrida?",
-      "Se borra lo capturado y sus piezas se restan del pedido.",
-      "Deshacer",
-      "Cancelar",
-      () =>
-        startTransition(async () => {
-          const result = await setRunStatus(segment.id, "PROGRAMADA");
-          Toast.fire(
-            result.ok
-              ? { icon: "success", title: "Se deshizo" }
-              : { icon: "error", title: result.error }
-          );
-        })
-    );
+  const onUndoProduced = async (segment: ProductionRun) => {
+    const ok = await confirmDialog({
+      title: "¿Deshacer la producción de esta corrida?",
+      text: "Se borra lo capturado y sus piezas se restan del pedido.",
+      confirm: "Deshacer",
+      danger: true,
+    });
+    if (!ok) return;
+    startTransition(async () => {
+      const result = await setRunStatus(segment.id, "PROGRAMADA");
+      if (result.ok) toast.success("Se deshizo");
+      else toast.error(result.error);
+    });
+  };
 
   const notices = (
     <ProgramNotices

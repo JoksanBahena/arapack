@@ -1,6 +1,6 @@
 "use client";
 import { changeStatusPurchase } from "@/app/lib/actions";
-import { showConfirmDialog, Toast } from "@/app/lib/alerts";
+import { confirmDialog, toast } from "@/app/lib/alerts";
 import type { OrderRun, Purchase, PurchaseStatus } from "@/app/lib/definitions";
 import { errorOf } from "@/app/lib/forms";
 import {
@@ -155,24 +155,26 @@ export default function OrderInfo({
     },
   ];
 
-  const changeStatus = (status: PurchaseStatus) =>
-    showConfirmDialog(
-      status === "CANCELADO" ? "¿Cancelar esta orden?" : `¿Marcar la orden como “${STATUS_LABEL[status]}”?`,
-      status === "CANCELADO"
+  const changeStatus = async (status: PurchaseStatus) => {
+    const cancelling = status === "CANCELADO";
+    const ok = await confirmDialog({
+      title: cancelling ? "¿Cancelar esta orden?" : `¿Marcar la orden como “${STATUS_LABEL[status]}”?`,
+      text: cancelling
         ? "Una orden cancelada no se puede reabrir. Si está en un programa, quedará marcado para regenerar."
         : `El estado cambiará a “${STATUS_LABEL[status]}”.`,
-      status === "CANCELADO" ? "Cancelar orden" : "Confirmar",
-      "Volver",
-      async () => {
-        const response = await changeStatusPurchase(data.arapack_lot, status);
-        if (response.status === 200) {
-          router.refresh();
-          Toast.fire({ icon: "success", title: `Orden marcada como “${STATUS_LABEL[status]}”` });
-        } else {
-          Toast.fire({ icon: "error", title: errorOf(response, "No se pudo cambiar el estado") });
-        }
-      }
-    );
+      confirm: cancelling ? "Cancelar orden" : "Confirmar",
+      cancel: "Volver",
+      danger: cancelling,
+    });
+    if (!ok) return;
+    const response = await changeStatusPurchase(data.arapack_lot, status);
+    if (response.status === 200) {
+      router.refresh();
+      toast.success(`Orden marcada como “${STATUS_LABEL[status]}”`);
+    } else {
+      toast.error(errorOf(response, "No se pudo cambiar el estado"));
+    }
+  };
 
   return (
     <div className="mx-auto flex max-w-[1600px] flex-col gap-[18px]">

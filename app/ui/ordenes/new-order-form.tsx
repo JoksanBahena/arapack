@@ -1,7 +1,7 @@
 "use client";
 
 import { createPurchase, getOrderLineInfo } from "@/app/lib/actions";
-import { Toast } from "@/app/lib/alerts";
+import { toast } from "@/app/lib/alerts";
 import type { OrderLineInfo } from "@/app/lib/definitions";
 import { formatCurrency, formatDateToLocal, formatNumber } from "@/app/lib/utils";
 import { newOrderSchema, type NewOrderValues } from "@/app/lib/zod";
@@ -207,12 +207,9 @@ export default function NewOrderForm({
           result.status === 409 ? `lines.${at}.arapack_lot` : `lines.${at}.symbol`,
           { message: result.error }
         );
-        Toast.fire({
-          icon: "error",
-          title: created
+        toast.error(created
             ? `Se registraron ${created}; ${line.symbol} falló: ${result.error}`
-            : result.error,
-        });
+            : result.error);
         setSaving(null);
         return;
       }
@@ -221,10 +218,7 @@ export default function NewOrderForm({
     }
     setSaving(null);
     if (created === 0) return;
-    Toast.fire({
-      icon: "success",
-      title: created === 1 ? `Orden ${lots[0]} registrada` : `${created} órdenes registradas`,
-    });
+    toast.success(created === 1 ? `Orden ${lots[0]} registrada` : `${created} órdenes registradas`);
     router.push(created === 1 ? `/dashboard/ordenes/${encodeURIComponent(lots[0])}` : "/dashboard/ordenes?view=activas");
   };
 

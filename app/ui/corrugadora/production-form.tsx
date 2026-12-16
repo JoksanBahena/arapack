@@ -1,7 +1,7 @@
 "use client";
 
 import { setRunStatus } from "@/app/lib/actions";
-import { Toast } from "@/app/lib/alerts";
+import { toast } from "@/app/lib/alerts";
 import type { ProductionRun } from "@/app/lib/definitions";
 import { errorOf } from "@/app/lib/forms";
 import { formatNumber } from "@/app/lib/utils";
@@ -53,10 +53,10 @@ export default function ProductionForm({
   const onSubmit = async (values: Output) => {
     const result = await setRunStatus(segment.id, "PRODUCIDA", values);
     if (!result.ok) {
-      Toast.fire({ icon: "error", title: errorOf(result, "No se pudo guardar la producción") });
+      toast.error(errorOf(result, "No se pudo guardar la producción"));
       return;
     }
-    Toast.fire({ icon: "success", title: correcting ? "Producción corregida" : "Producción registrada" });
+    toast.success(correcting ? "Producción corregida" : "Producción registrada");
     onDone();
   };
 
