@@ -302,7 +302,9 @@ export default function OrderInfo({
                       <span className="w-11 font-display font-bold text-primary">C{run.run_number}</span>
                       <span className="min-w-0 flex-1">
                         Sem {run.week} · <span className="capitalize">{formatWeekday(run.scheduled_date)}</span>{" "}
-                        {formatTime(run.start_time)} · {formatNumber(run.quantity)} pzas
+                        {formatTime(run.start_time)} · {formatNumber(run.good_quantity ?? run.quantity)} pzas
+                        {run.good_quantity !== null && run.good_quantity !== run.quantity &&
+                          ` buenas de ${formatNumber(run.quantity)}`}
                         {run.segment_count > 1 && ` (parte ${run.segment_index}/${run.segment_count})`}
                       </span>
                       <Badge tone={run.status === "PRODUCIDA" ? "success" : "primary"} dot={false}>

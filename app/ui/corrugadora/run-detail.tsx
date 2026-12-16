@@ -6,7 +6,9 @@ import {
   ArrowDownIcon,
   ArrowPathIcon,
   ArrowUpIcon,
+  ArrowUturnLeftIcon,
   CheckCircleIcon,
+  PencilSquareIcon,
   TrashIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
@@ -25,6 +27,54 @@ function Field({ label, children, className }: { label: string; children: React.
   );
 }
 
+/** Lo que realmente salió de un segmento producido, contra lo planeado. */
+function ActualProduction({ segment }: { segment: ProductionRun }) {
+  const { actual_start, actual_end, actual_meters, production_notes } = segment;
+  return (
+    <div className="mt-4 rounded-md bg-success-soft px-3 py-2.5 text-[13px]">
+      <p className="font-bold text-success">
+        Producción real
+        {segment.segment_count > 1 && ` · parte ${segment.segment_index}/${segment.segment_count}`}
+      </p>
+      <ul className="mt-1 space-y-1">
+        {segment.processed_boxes.map((box) => {
+          const good = box.good_quantity ?? box.quantity;
+          const diff = good - box.quantity;
+          return (
+            <li key={box.arapack_lot} className="flex flex-wrap justify-between gap-x-3">
+              <span className="font-semibold">{box.symbol}</span>
+              <span>
+                <span className="font-mono">{formatNumber(good)}</span> buenas
+                {diff !== 0 && (
+                  <span className={clsx("font-semibold", diff < 0 && "text-warning")}>
+                    {" "}
+                    ({diff > 0 ? "+" : "−"}
+                    {formatNumber(Math.abs(diff))} vs. plan)
+                  </span>
+                )}
+                {" · "}
+                {box.scrap_quantity === null ? "merma sin capturar" : `${formatNumber(box.scrap_quantity)} de merma`}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {(actual_meters !== null || actual_start || actual_end) && (
+        <p className="mt-1 text-ink-muted">
+          {[
+            actual_meters !== null && `${formatNumber(actual_meters)} m corridos`,
+            actual_start && `inició ${formatTime(actual_start)}`,
+            actual_end && `terminó ${formatTime(actual_end)}`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      )}
+      {production_notes && <p className="mt-1 whitespace-pre-line break-words">{production_notes}</p>}
+    </div>
+  );
+}
+
 // Corrugadora · detalle de la corrida elegida. En pantallas grandes va a un lado de la tabla;
 // en celular sube como panel desde abajo (lo controla ProgramBoard con `open`).
 export default function RunDetail({
@@ -38,7 +88,8 @@ export default function RunDetail({
   canMoveUp,
   canMoveDown,
   onMove,
-  onToggleProduced,
+  onReport,
+  onUndoProduced,
   onDelete,
   onClose,
 }: {
@@ -52,7 +103,8 @@ export default function RunDetail({
   canMoveUp: boolean;
   canMoveDown: boolean;
   onMove: (delta: -1 | 1) => void;
-  onToggleProduced: (segment: ProductionRun) => void;
+  onReport: (segment: ProductionRun) => void;
+  onUndoProduced: (segment: ProductionRun) => void;
   onDelete: () => void;
   onClose: () => void;
 }) {
@@ -181,26 +233,41 @@ export default function RunDetail({
         </tbody>
       </table>
 
+      {group.segments
+        .filter((seg) => seg.status === "PRODUCIDA")
+        .map((seg) => (
+          <ActualProduction key={seg.id} segment={seg} />
+        ))}
+
       {canEdit && (
         <div className="mt-4 flex flex-col gap-2 print:hidden">
-          {group.segments.map((seg) => (
-            <button
-              key={seg.id}
-              disabled={busy}
-              onClick={() => onToggleProduced(seg)}
-              className={clsx(
-                smallButton,
-                "h-12 lg:h-10",
-                seg.status === "PRODUCIDA"
-                  ? "border border-border-strong bg-surface-raised text-ink hover:bg-surface-sunken"
-                  : "bg-primary text-primary-foreground hover:bg-primary-hover"
-              )}
-            >
-              <CheckCircleIcon className="h-5 w-5" />
-              {seg.status === "PRODUCIDA" ? "Deshacer producida" : "Marcar producida"}
-              {group.segments.length > 1 && ` (parte ${seg.segment_index}/${seg.segment_count})`}
-            </button>
-          ))}
+          {group.segments.map((seg) => {
+            const part = group.segments.length > 1 ? ` (parte ${seg.segment_index}/${seg.segment_count})` : "";
+            const outlined =
+              "flex-1 border border-border-strong bg-surface-raised text-ink hover:bg-surface-sunken";
+            return seg.status === "PRODUCIDA" ? (
+              <div key={seg.id} className="flex flex-wrap gap-2">
+                <button disabled={busy} onClick={() => onReport(seg)} className={clsx(smallButton, outlined)}>
+                  <PencilSquareIcon className="h-4 w-4" />
+                  Corregir{part}
+                </button>
+                <button disabled={busy} onClick={() => onUndoProduced(seg)} className={clsx(smallButton, outlined)}>
+                  <ArrowUturnLeftIcon className="h-4 w-4" />
+                  Deshacer{part}
+                </button>
+              </div>
+            ) : (
+              <button
+                key={seg.id}
+                disabled={busy}
+                onClick={() => onReport(seg)}
+                className={clsx(smallButton, "h-12 bg-primary text-primary-foreground hover:bg-primary-hover lg:h-10")}
+              >
+                <CheckCircleIcon className="h-5 w-5" />
+                Registrar producción{part}
+              </button>
+            );
+          })}
           {!group.locked && (
             <div className="flex flex-wrap gap-2">
               <button

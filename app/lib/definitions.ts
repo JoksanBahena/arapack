@@ -147,6 +147,10 @@ export type ProcessedBox = {
   hierarchy: "priority" | "complement";
   part: number;
   remaining: number;
+  /** Piezas buenas reales; null mientras no se produce. */
+  good_quantity: number | null;
+  /** Merma real; null si no se capturó. */
+  scrap_quantity: number | null;
 };
 
 export type ProductionRun = {
@@ -176,6 +180,29 @@ export type ProductionRun = {
   roll_change: boolean;
   status: "PROGRAMADA" | "PRODUCIDA";
   produced_at?: string | null;
+  actual_meters: number | null;
+  actual_start: string | null;
+  actual_end: string | null;
+  production_notes: string;
+};
+
+/** Lo que realmente salió de una corrida (PATCH /v1/runs/{id}). */
+export type ProductionReport = {
+  items: { arapack_lot: string; good_quantity: number; scrap_quantity: number | null }[];
+  actual_meters: number | null;
+  /** Hora de la planta, sin zona (AAAA-MM-DDTHH:mm). */
+  actual_start: string | null;
+  actual_end: string | null;
+  notes: string;
+};
+
+/** Plan contra realidad de la semana; cada dato usa solo las corridas donde se capturó. */
+export type ProductionTotals = {
+  planned_pieces: number;
+  good_pieces: number;
+  scrap_pct: number | null;
+  planned_meters: number;
+  actual_meters: number | null;
 };
 
 export type UnassignedOrder = {
@@ -213,6 +240,7 @@ export type Program = {
   unassigned: UnassignedOrder[];
   elsewhere: ScheduledElsewhere[];
   summary: ProgramSummary;
+  production: ProductionTotals;
   production_runs: ProductionRun[];
 };
 
@@ -234,6 +262,7 @@ export type OrderRun = {
   segment_count: number;
   status: "PROGRAMADA" | "PRODUCIDA";
   quantity: number;
+  good_quantity: number | null;
 };
 
 /** Sugerencias al capturar una orden (GET /v1/orders/defaults). */

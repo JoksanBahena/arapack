@@ -24,7 +24,9 @@ import { CSS } from "@dnd-kit/utilities";
 import { Bars3Icon } from "@heroicons/react/24/outline";
 import clsx from "clsx";
 import { useEffect, useMemo, useOptimistic, useState, useTransition } from "react";
+import Modal from "../modal";
 import PrintSheet from "./print-sheet";
+import ProductionForm from "./production-form";
 import ProgramNotices from "./program-notices";
 import RunDetail from "./run-detail";
 import {
@@ -98,6 +100,8 @@ export default function ProgramBoard({
   });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  // Segmento cuya producción se está capturando (null = modal cerrado).
+  const [reporting, setReporting] = useState<ProductionRun | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -108,11 +112,12 @@ export default function ProgramBoard({
   useEffect(() => {
     if (!sheetOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSheetOpen(false);
+      // Con el modal de captura abierto, Escape solo cierra el modal.
+      if (e.key === "Escape" && !reporting) setSheetOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [sheetOpen]);
+  }, [sheetOpen, reporting]);
 
   if (!program.id) return null;
 
@@ -194,19 +199,22 @@ export default function ProgramBoard({
         })
     );
 
-  const onToggleProduced = (segment: ProductionRun) =>
-    startTransition(async () => {
-      const next = segment.status === "PRODUCIDA" ? "PROGRAMADA" : "PRODUCIDA";
-      const result = await setRunStatus(segment.id, next);
-      Toast.fire(
-        result.ok
-          ? {
-              icon: "success",
-              title: next === "PRODUCIDA" ? "Corrida marcada como producida" : "Se deshizo",
-            }
-          : { icon: "error", title: result.error }
-      );
-    });
+  const onUndoProduced = (segment: ProductionRun) =>
+    showConfirmDialog(
+      "¿Deshacer la producción de esta corrida?",
+      "Se borra lo capturado y sus piezas se restan del pedido.",
+      "Deshacer",
+      "Cancelar",
+      () =>
+        startTransition(async () => {
+          const result = await setRunStatus(segment.id, "PROGRAMADA");
+          Toast.fire(
+            result.ok
+              ? { icon: "success", title: "Se deshizo" }
+              : { icon: "error", title: result.error }
+          );
+        })
+    );
 
   const notices = (
     <ProgramNotices
@@ -370,7 +378,8 @@ export default function ProgramBoard({
                   canMoveUp={movableIndex > 0}
                   canMoveDown={movableIndex >= 0 && movableIndex < movable.length - 1}
                   onMove={(delta) => move(selected.group.key, delta)}
-                  onToggleProduced={onToggleProduced}
+                  onReport={setReporting}
+                  onUndoProduced={onUndoProduced}
                   onDelete={() => onDelete(selected.group.key)}
                   onClose={() => setSheetOpen(false)}
                 />
@@ -380,6 +389,25 @@ export default function ProgramBoard({
           <div className="order-first lg:order-none">{notices}</div>
         </div>
       </div>
+
+      <Modal
+        open={reporting !== null}
+        onClose={() => setReporting(null)}
+        title={reporting?.status === "PRODUCIDA" ? "Corregir producción" : "Registrar producción"}
+        description={
+          reporting
+            ? `Corrida ${numberOf(reporting.run_key)}${
+                reporting.segment_count > 1
+                  ? ` · parte ${reporting.segment_index}/${reporting.segment_count}`
+                  : ""
+              } · al pedido se le suman solo las piezas buenas.`
+            : undefined
+        }
+      >
+        {reporting && (
+          <ProductionForm key={reporting.id} segment={reporting} onDone={() => setReporting(null)} />
+        )}
+      </Modal>
 
       <PrintSheet groups={groups} days={days} numberOf={numberOf} />
     </>

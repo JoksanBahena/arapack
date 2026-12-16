@@ -679,3 +679,48 @@ export const sheetFormSchema = object({
 });
 
 export type SheetFormValues = z.infer<typeof sheetFormSchema>;
+
+/** Un campo numérico vacío es "no se capturó" (null), no cero. */
+const emptyToNull = (value: unknown) =>
+  value === "" || value === null || value === undefined ? null : Number(value);
+
+const pieces = z
+  .number({ invalid_type_error: "Escribe un número" })
+  .int("Deben ser piezas completas")
+  .min(0, "No puede ser negativo")
+  .max(10_000_000, "Es demasiado grande");
+
+const optionalMoment = z.string().transform((value) => value || null);
+
+/** Corrugadora · captura de producción real de una corrida. */
+export const productionSchema = z
+  .object({
+    items: z.array(
+      z.object({
+        arapack_lot: z.string(),
+        good_quantity: z
+          .union([z.string(), z.number()])
+          .transform(emptyToNull)
+          .refine((value) => value !== null, "Escribe cuántas salieron")
+          .pipe(pieces),
+        scrap_quantity: z.union([z.string(), z.number()]).transform(emptyToNull).pipe(pieces.nullable()),
+      })
+    ),
+    actual_meters: z
+      .union([z.string(), z.number()])
+      .transform(emptyToNull)
+      .pipe(
+        z
+          .number({ invalid_type_error: "Escribe un número" })
+          .positive("Debe ser mayor a 0")
+          .max(1_000_000, "Es demasiado grande")
+          .nullable()
+      ),
+    actual_start: optionalMoment,
+    actual_end: optionalMoment,
+    notes: z.string().max(500, "Máximo 500 caracteres"),
+  })
+  .refine((v) => !v.actual_start || !v.actual_end || v.actual_end > v.actual_start, {
+    path: ["actual_end"],
+    message: "Debe ser después del inicio",
+  });

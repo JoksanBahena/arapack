@@ -45,7 +45,8 @@ export default function ProgramNotices({
 
       {program.stale && (
         <p className="rounded-md bg-warning-soft px-3 py-2.5 text-sm font-semibold text-warning">
-          Cambiaron pedidos incluidos en este programa (fecha, cantidad o cancelación).
+          Cambió un pedido de este programa (fecha, cantidad o cancelación) o la producción real fue
+          distinta a la planeada.
           {canEdit ? " Regenera para actualizarlo." : ""}
         </p>
       )}

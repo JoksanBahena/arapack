@@ -10,6 +10,7 @@ import type {
   DeliveryInfo,
   OrderDefaults,
   OrderLineInfo,
+  ProductionReport,
   Program,
   PurchaseForm,
   Sheet,
@@ -249,12 +250,17 @@ export async function deleteProgramRun(programId: string, runKey: string) {
   );
 }
 
-export async function setRunStatus(runId: string, status: "PROGRAMADA" | "PRODUCIDA") {
+/** Marca una corrida como producida (con lo que realmente salió) o la regresa a programada. */
+export async function setRunStatus(
+  runId: string,
+  status: "PROGRAMADA" | "PRODUCIDA",
+  production?: ProductionReport
+) {
   return run(
     200,
     () => apiFetch(`/v1/runs/${encodeURIComponent(runId)}`, {
       method: "PATCH",
-      body: { status },
+      body: { status, production },
     }),
     PROGRAM_PATH
   );
