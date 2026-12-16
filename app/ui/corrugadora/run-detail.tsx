@@ -114,9 +114,11 @@ export default function RunDetail({
   const last = group.segments[group.segments.length - 1];
   const meters = group.segments.reduce((sum, s) => sum + s.linear_meters, 0);
   const quantities = new Map<string, number>();
+  const surplus = new Map<string, number>();
   for (const seg of group.segments) {
     for (const box of seg.processed_boxes) {
       quantities.set(box.arapack_lot, (quantities.get(box.arapack_lot) ?? 0) + box.quantity);
+      surplus.set(box.arapack_lot, (surplus.get(box.arapack_lot) ?? 0) + box.surplus);
     }
   }
   const progress = state === "running" ? timeProgress(segment, now) : 0;
@@ -222,6 +224,14 @@ export default function RunDetail({
               <td className="py-1.5 text-right font-mono">{box.output}</td>
               <td className="py-1.5 text-right font-mono">
                 {formatNumber(quantities.get(box.arapack_lot) ?? 0)}
+                {(surplus.get(box.arapack_lot) ?? 0) > 0 && (
+                  <span
+                    className="block font-sans text-[11px] font-semibold text-warning"
+                    title="La corrida se alarga para terminar el otro pedido y de esta caja salen piezas de más"
+                  >
+                    +{formatNumber(surplus.get(box.arapack_lot) ?? 0)} de más
+                  </span>
+                )}
               </td>
               <td className="py-1.5 text-right font-mono">
                 {formatNumber(

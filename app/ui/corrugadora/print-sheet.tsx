@@ -57,6 +57,7 @@ export default function PrintSheet({
                         <div key={b.arapack_lot}>
                           {b.symbol} · <span className="font-mono">{b.arapack_lot}</span> · {b.output} sal. ·{" "}
                           {formatNumber(b.quantity)} pzas
+                          {b.surplus > 0 && ` (+${formatNumber(b.surplus)} de más)`}
                         </div>
                       ))}
                     </td>

@@ -147,6 +147,8 @@ export type ProcessedBox = {
   hierarchy: "priority" | "complement";
   part: number;
   remaining: number;
+  /** Piezas que saldrán de más porque la corrida se alarga para terminar el otro pedido. */
+  surplus: number;
   /** Piezas buenas reales; null mientras no se produce. */
   good_quantity: number | null;
   /** Merma real; null si no se capturó. */

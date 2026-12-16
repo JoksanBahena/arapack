@@ -20,8 +20,15 @@ export default function ProgramNotices({
   const refile = groups.filter((g) => !g.produced && g.segments.some((s) => s.authorized_refile));
   const { unassigned, summary } = program;
   const elsewhere = program.elsewhere ?? [];
+  // Corridas por producir que sacan piezas de más (se alargan para terminar el otro pedido).
+  const surplus = groups.flatMap((g) => {
+    const extra = g.produced
+      ? 0
+      : g.segments.reduce((sum, s) => sum + s.processed_boxes.reduce((t, b) => t + b.surplus, 0), 0);
+    return extra > 0 ? [{ group: g, extra }] : [];
+  });
   const empty =
-    !program.stale && refile.length === 0 && summary.late_orders.length === 0 && unassigned.length === 0 && elsewhere.length === 0;
+    !program.stale && refile.length === 0 && summary.late_orders.length === 0 && unassigned.length === 0 && elsewhere.length === 0 && surplus.length === 0;
 
   return (
     <section className="flex flex-col gap-2.5 rounded-lg border border-line bg-surface-raised p-4 print:hidden">
@@ -30,6 +37,32 @@ export default function ProgramNotices({
         <p className="rounded-md bg-success-soft px-3 py-2.5 text-sm font-semibold text-success">
           Todo en orden: nada pendiente por resolver.
         </p>
+      )}
+
+      {unassigned.length > 0 && (
+        <details className="rounded-md bg-danger-soft px-3 py-2.5 text-sm">
+          <summary className="cursor-pointer font-semibold text-danger">
+            {unassigned.length === 1 ? "1 pedido" : `${unassigned.length} pedidos`} sin programar completo
+          </summary>
+          <ul className="mt-2">
+            {unassigned.map((u) => (
+              <li
+                key={`${u.arapack_lot}-${u.reason}`}
+                className="flex justify-between gap-3 border-t border-danger/15 py-1.5 text-ink"
+              >
+                <span>
+                  <span className="font-mono text-[13px]">{u.arapack_lot}</span>{" "}
+                  <span className="font-semibold">{u.symbol}</span>
+                  <span className="block text-xs text-ink-muted">{u.reason}</span>
+                </span>
+                <span className="whitespace-nowrap font-mono text-[13px]">
+                  faltan {formatNumber(u.pending)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {canEdit && <p className="mt-2 text-xs text-ink-muted">Regenera el programa para intentar incluirlos.</p>}
+        </details>
       )}
 
       {refile.map((g) => (
@@ -58,25 +91,27 @@ export default function ProgramNotices({
         </p>
       )}
 
-      {unassigned.length > 0 && (
-        <details className="rounded-md bg-danger-soft px-3 py-2.5 text-sm">
-          <summary className="cursor-pointer font-semibold text-danger">
-            {unassigned.length === 1 ? "1 pedido" : `${unassigned.length} pedidos`} sin programar completo
+      {surplus.length > 0 && (
+        <details className="rounded-md bg-primary-soft px-3 py-2.5 text-sm text-primary-ink">
+          <summary className="cursor-pointer font-semibold">
+            {formatNumber(surplus.reduce((sum, s) => sum + s.extra, 0))} piezas de más en{" "}
+            {surplus.length === 1 ? "1 corrida" : `${surplus.length} corridas`}
           </summary>
-          <ul className="mt-2">
-            {unassigned.map((u) => (
-              <li
-                key={`${u.arapack_lot}-${u.reason}`}
-                className="flex justify-between gap-3 border-t border-danger/15 py-1.5 text-ink"
-              >
-                <span>
-                  <span className="font-mono text-[13px]">{u.arapack_lot}</span>{" "}
-                  <span className="font-semibold">{u.symbol}</span>
-                  <span className="block text-xs text-ink-muted">{u.reason}</span>
-                </span>
-                <span className="whitespace-nowrap font-mono text-[13px]">
-                  faltan {formatNumber(u.pending)}
-                </span>
+          <p className="mt-1.5 text-xs text-ink">
+            Se alargan un poco para terminar los dos pedidos y no dejar una corrida de pocos metros.
+          </p>
+          <ul className="mt-1">
+            {surplus.map(({ group, extra }) => (
+              <li key={group.key}>
+                <button
+                  onClick={() => onSelectRun(group)}
+                  className="flex w-full justify-between gap-3 py-1 text-left hover:underline"
+                >
+                  <span className="font-semibold">
+                    C{numberOf(group.key)} ({formatWeekday(group.segments[0].scheduled_date)})
+                  </span>
+                  <span className="font-mono text-[13px]">+{formatNumber(extra)}</span>
+                </button>
               </li>
             ))}
           </ul>
