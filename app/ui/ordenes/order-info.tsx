@@ -367,7 +367,7 @@ export default function OrderInfo({
                 ["Liner", data.liner || "—"],
                 ["ECT", data.ect],
                 ["Tintas", data.number_of_inks],
-                ["Peso por pieza", `${formatNumber(data.weight, 2)} g`],
+                ["Peso por pieza", `${formatNumber(data.weight, 3)} kg`],
               ]}
             />
           </Card>
